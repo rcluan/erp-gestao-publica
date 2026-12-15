@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Familia;
+use App\Models\Pessoa;
 use App\Models\User;
 use App\Policies\AuditPolicy;
+use App\Policies\CadastroUnicoPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Audit::class, AuditPolicy::class);
+        Gate::policy(Pessoa::class, CadastroUnicoPolicy::class);
+        Gate::policy(Familia::class, CadastroUnicoPolicy::class);
 
         // Registra o último acesso dos servidores do órgão (sem gerar auditoria).
         Event::listen(Login::class, function (Login $event) {

@@ -15,6 +15,16 @@ class Cpf implements ValidationRule
         }
     }
 
+    /** Normaliza para 000.000.000-00 (ou null se vazio/tamanho inválido). */
+    public static function formatar(?string $cpf): ?string
+    {
+        $d = preg_replace('/\D/', '', (string) $cpf);
+
+        return strlen($d) === 11
+            ? substr($d, 0, 3).'.'.substr($d, 3, 3).'.'.substr($d, 6, 3).'-'.substr($d, 9, 2)
+            : (blank($cpf) ? null : $cpf);
+    }
+
     public static function valido(string $cpf): bool
     {
         $cpf = preg_replace('/\D/', '', $cpf);

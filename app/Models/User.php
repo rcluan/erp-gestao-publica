@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Rules\Cpf;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -43,6 +45,11 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasName
             'password' => 'hashed',
             'ativo' => 'boolean',
         ];
+    }
+
+    protected function cpf(): Attribute
+    {
+        return Attribute::set(fn (?string $valor) => Cpf::formatar($valor));
     }
 
     public function canAccessPanel(Panel $panel): bool

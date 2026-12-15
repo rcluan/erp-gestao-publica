@@ -36,6 +36,9 @@ jobs:
           path: vendor
           key: composer-${{ hashFiles('composer.lock') }}
 
+      - name: Cliente PostgreSQL (pg_dump usado na exportação por órgão)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
       - run: composer install --no-interaction --no-progress
 
       - name: Preparar .env

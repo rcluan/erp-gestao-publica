@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Filament\App\Resources\Pessoas\Schemas;
+
+use App\Filament\Schemas\EnderecoSection;
+use App\Models\Pessoa;
+use App\Rules\Cpf;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+
+class PessoaForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->columns(2)->components([
+            Section::make('Identificação')->columns(4)->columnSpanFull()->schema([
+                TextInput::make('nome')->label('Nome civil')->required()->maxLength(255)->columnSpan(2)
+                    ->live(onBlur: true),
+                TextInput::make('nome_social')->label('Nome social')->maxLength(255)->columnSpan(2),
+                DatePicker::make('data_nascimento')->label('Data de nascimento')->maxDate(now())
+                    ->live(onBlur: true),
+                Select::make('sexo')->options(Pessoa::SEXOS),
+                Select::make('raca_cor')->label('Cor/raça')->options(Pessoa::RACAS_CORES),
+                Toggle::make('possui_deficiencia')->label('Pessoa com deficiência')->inline(false),
+                TextInput::make('nome_mae')->label('Nome da mãe')->columnSpan(2)->live(onBlur: true),
+                TextInput::make('nome_pai')->label('Nome do pai')->columnSpan(2),
+
+                // Alerta de possível duplicidade (mesmo nome + nascimento + mãe)
+                Text::make(fn (Get $get, ?Pessoa $record) => 'Possível duplicidade: '.self::duplicadas($get, $record)
+                    ->map(fn (Pessoa $p) => "{$p->nome} (#{$p->id}".($p->cpf ? ", CPF {$p->cpf}" : '').')')->implode('; '))
+                    ->color('danger')->columnSpanFull()
+                    ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
+                Checkbox::make('confirmo_nao_duplicada')->label('Confirmo que é outra pessoa')
+                    ->accepted()->dehydrated(false)->columnSpanFull()
+                    ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
+            ]),
+
+            Section::make('Documentos e contato')->columns(4)->columnSpanFull()->schema([
+                TextInput::make('cpf')->label('CPF')->mask('999.999.999-99')->rule(new Cpf)
+                    ->unique(ignoreRecord: true),
+                TextInput::make('nis')->label('NIS')->mask('99999999999')
+                    ->unique(ignoreRecord: true),
+                TextInput::make('cns')->label('Cartão SUS (CNS)')->mask('999999999999999')
+                    ->unique(ignoreRecord: true),
+                TextInput::make('rg')->label('RG'),
+                TextInput::make('telefone')->tel()->mask('(99) 99999-9999'),
+                TextInput::make('email')->label('E-mail')->email()->columnSpan(2),
+            ]),
+
+            Section::make('Família')->columns(2)->columnSpanFull()->schema([
+                Select::make('familia_id')->label('Família')
+                    ->relationship('familia', 'id')
+                    ->getOptionLabelFromRecordUsing(fn ($f) => "Família #{$f->id}".($f->responsavel ? " — {$f->responsavel->nome}" : ''))
+                    ->searchable()->preload(),
+                Select::make('parentesco')->label('Relação com o responsável familiar')->options(Pessoa::PARENTESCOS),
+            ]),
+
+            EnderecoSection::make(),
+
+            Textarea::make('observacoes')->label('Observações')->columnSpanFull(),
+        ]);
+    }
+
+    /** Duplicidades só são checadas com nome + data de nascimento preenchidos. */
+    public static function duplicadas(Get $get, ?Pessoa $record)
+    {
+        $nome = (string) $get('nome');
+        $nascimento = $get('data_nascimento');
+
+        if (blank($nome) || blank($nascimento)) {
+            return collect();
+        }
+
+        return Pessoa::possiveisDuplicadas($nome, $nascimento, $get('nome_mae'), $record?->getKey());
+    }
+}

@@ -3,9 +3,13 @@
 namespace App\Filament\Admin\Resources\Tenants\Pages;
 
 use App\Filament\Admin\Resources\Tenants\TenantResource;
+use App\Jobs\ExportarOrgaoJob;
 use App\Models\Tenant;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +21,13 @@ class EditTenant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('exportar')->label('Exportar dados')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription('Gera um pacote com todos os dados do órgão (SQL, CSV e anexos). Você será notificado quando terminar.')
+                ->action(function () {
+                    ExportarOrgaoJob::dispatch($this->getRecord()->getKey(), auth()->id());
+                    Notification::make()->title('Exportação iniciada')->body('Acompanhe pelas notificações.')->info()->send();
+                }),
             DeleteAction::make()
                 ->modalHeading('Excluir órgão e TODOS os seus dados?')
                 ->modalDescription('O schema do banco deste órgão será apagado. Exporte os dados antes. Esta ação é irreversível.'),

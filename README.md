@@ -32,7 +32,7 @@ bin/artisan dev:fresh          # recria banco central + schemas dos órgãos com
 | URL | O que é | Login (dev) |
 |---|---|---|
 | http://localhost:8000/admin | Painel da **plataforma**: órgãos, domínios, licenças | `admin@plataforma.local` / `password` |
-| http://demo.localhost:8000/app | Painel do **órgão** demo (white-label) | `admin@demo.local` / `password` |
+| http://demo.localhost:8000/app | Painel do **órgão** demo (white-label) | `admin@demo.local` / `password` (admin) · `tecnica@demo.local` / `password` (técnica do CRAS) |
 | http://localhost:8025 | Mailpit (e-mails) | |
 | http://localhost:9001 | Console MinIO | `minio` / `minio-secret` |
 
@@ -58,6 +58,8 @@ schema public (central)              schema tenant_<id> (um por órgão)
 - **Provisionamento:** `App\Actions\CriarOrgao` cria o tenant e o schema, roda as migrations do tenant, semeia os perfis (`TenantDatabaseSeeder` + seeders dos módulos), cadastra o domínio e as licenças e cria o administrador.
 - **White-label:** nome de exibição, cor primária e brasão ficam na coluna `data` do tenant e são aplicados pelo `AppPanelProvider`.
 - **Licença de módulo:** o catálogo comercial fica em `config/modulos.php`, e a licença de cada órgão em `tenant_modulos`. Os resources de módulo usam o trait `App\Filament\Concerns\PertenceAModulo`. Sem licença ativa e vigente, o item some do menu e todas as ações retornam 403.
+- **Cadastro único:** pessoas e famílias são do núcleo e são reutilizadas por todos os módulos. Há detecção de possível duplicidade (nome + nascimento + mãe), que exige confirmação no formulário. O CPF é sempre gravado no formato com máscara e o NIS e o CNS só com dígitos. A composição familiar e o responsável familiar seguem o padrão do CadÚnico.
+- **Exportação por órgão (portabilidade):** `bin/artisan orgao:exportar <id>` ou o botão "Exportar dados" no painel da plataforma, que roda em fila e notifica com link assinado válido por 24h. O pacote traz `dump.sql`, `csv/` (formato aberto), `dicionario.json`, `orgao.json`, `arquivos/` e o `.sha256`. Hash de senha e tokens nunca saem. Ver `App\Actions\ExportarOrgao`.
 - **Auditoria:** os models do núcleo implementam `Auditable`. Senhas e tokens nunca são gravados. Ações feitas pelo console também são auditadas.
 
 ## Criando um módulo
@@ -91,6 +93,6 @@ docker compose exec pgsql psql -U gestao -d gestao -c "create database gestao_te
 
 O plano completo está em `docs/plano.md`. Resumo:
 
-0. **Fundação** (em andamento): tenancy, painéis, núcleo (usuários, perfis, unidades, auditoria). Falta: cadastro único de pessoas/famílias e a exportação de dados por órgão.
+0. **Fundação** ✅: tenancy, painéis, núcleo (usuários, perfis, unidades, auditoria), cadastro único de pessoas e famílias, exportação de dados por órgão.
 1. **Assistência Social (SUAS)**: famílias, Prontuário SUAS, atendimentos, encaminhamentos, benefícios eventuais, RMA.
 2. Educação (Educacenso) · 3. Saúde (e-SUS/RNDS) · 4. Protocolo, Compras/PNCP, Almoxarifado, Patrimônio, Frota, Transparência · 5. Contabilidade SIAFIC, Folha/eSocial, Tributos.

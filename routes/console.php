@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\ExportarOrgao;
+use App\Models\Tenant;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -31,3 +33,17 @@ Artisan::command('dev:fresh', function () {
 
     $this->call('migrate:fresh', ['--seed' => true, '--force' => true]);
 })->purpose('Recria o banco central e os schemas dos órgãos (somente dev)');
+
+Artisan::command('orgao:exportar {tenant : Identificador do órgão}', function (string $tenant) {
+    $orgao = Tenant::find($tenant);
+    if (! $orgao) {
+        $this->error("Órgão '{$tenant}' não encontrado.");
+
+        return 1;
+    }
+
+    $this->info('Exportando '.$orgao->nome.'...');
+    $arquivo = app(ExportarOrgao::class)($orgao);
+    $this->info("Pronto: {$arquivo}");
+    $this->line('SHA-256: '.strtok(file_get_contents("{$arquivo}.sha256"), ' '));
+})->purpose('Exporta todos os dados de um órgão (SQL + CSV + anexos) em um .zip');

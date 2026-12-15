@@ -28,3 +28,6 @@ docker-data
 /public/css/filament
 /public/js/filament
 /public/fonts/filament
+
+# Arquivos dos órgãos (FilesystemTenancyBootstrapper: storage/tenant<id>)
+/storage/tenant*

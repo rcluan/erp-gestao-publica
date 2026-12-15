@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
                 ['assistencia-social'],
                 ['name' => 'Administrador Demo', 'email' => 'admin@demo.local', 'password' => 'password'],
             );
+
+            Tenant::find('demo')->run(fn () => $this->call(DemoOrgaoSeeder::class));
         }
     }
 }

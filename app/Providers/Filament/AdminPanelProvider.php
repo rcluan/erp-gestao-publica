@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->domains(config('tenancy.central_domains'))
             ->login()
+            ->databaseNotifications()
             ->brandName('Gestão Pública · Plataforma')
             ->colors(['primary' => Color::Slate])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')

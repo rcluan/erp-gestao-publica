@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Rotas não-Filament protegidas por "auth" (ex.: download de exportação) usam o login do painel.
+        $middleware->redirectGuestsTo(fn () => tenancy()->initialized ? '/app/login' : '/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Domínio sem órgão cadastrado → 404 (não é erro da aplicação).

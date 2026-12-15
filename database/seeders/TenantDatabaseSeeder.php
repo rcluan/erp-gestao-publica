@@ -18,6 +18,8 @@ class TenantDatabaseSeeder extends Seeder
         'unidades.gerenciar' => 'Gerenciar unidades organizacionais',
         'auditoria.visualizar' => 'Visualizar trilha de auditoria',
         'configuracoes.gerenciar' => 'Gerenciar configurações do órgão',
+        'pessoas.visualizar' => 'Consultar o cadastro único de pessoas e famílias',
+        'pessoas.gerenciar' => 'Cadastrar e editar pessoas e famílias',
     ];
 
     public function run(): void
@@ -29,9 +31,9 @@ class TenantDatabaseSeeder extends Seeder
         }
 
         Role::findOrCreate('administrador', 'web')->syncPermissions(Permission::all());
-        Role::findOrCreate('gestor', 'web')->syncPermissions(['auditoria.visualizar']);
-        Role::findOrCreate('tecnico', 'web');
-        Role::findOrCreate('consulta', 'web');
+        Role::findOrCreate('gestor', 'web')->syncPermissions(['auditoria.visualizar', 'pessoas.visualizar']);
+        Role::findOrCreate('tecnico', 'web')->syncPermissions(['pessoas.visualizar', 'pessoas.gerenciar']);
+        Role::findOrCreate('consulta', 'web')->syncPermissions(['pessoas.visualizar']);
 
         // Permissões dos módulos implementados
         foreach (config('modulos') as $modulo) {

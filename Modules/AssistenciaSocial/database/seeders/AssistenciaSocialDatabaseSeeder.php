@@ -10,7 +10,6 @@ use Spatie\Permission\Models\Role;
 class AssistenciaSocialDatabaseSeeder extends Seeder
 {
     public const PERMISSOES = [
-        'social.familias.gerenciar' => 'Cadastrar e editar pessoas/famílias',
         'social.atendimentos.registrar' => 'Registrar atendimentos e encaminhamentos',
         'social.prontuario.visualizar' => 'Visualizar prontuário SUAS (dado sensível)',
         'social.beneficios.conceder' => 'Conceder benefícios eventuais',
@@ -25,7 +24,7 @@ class AssistenciaSocialDatabaseSeeder extends Seeder
 
         Role::findOrCreate('administrador', 'web')->givePermissionTo(array_keys(self::PERMISSOES));
         Role::findOrCreate('tecnico', 'web')->givePermissionTo([
-            'social.familias.gerenciar', 'social.atendimentos.registrar', 'social.prontuario.visualizar',
+            'social.atendimentos.registrar', 'social.prontuario.visualizar',
         ]);
         Role::findOrCreate('gestor', 'web')->givePermissionTo(['social.relatorios.visualizar']);
     }
