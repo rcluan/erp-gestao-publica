@@ -1,0 +1,22 @@
+{
+    "name": "gestao-publica/assistencia-social",
+    "description": "Módulo Gestão Socioassistencial (SUAS)",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\AssistenciaSocial\\": "app/",
+            "Modules\\AssistenciaSocial\\Database\\Factories\\": "database/factories/",
+            "Modules\\AssistenciaSocial\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\AssistenciaSocial\\Tests\\": "tests/"
+        }
+    }
+}

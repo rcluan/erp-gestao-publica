@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Executa o Composer dentro da imagem da aplicação (usa a rede do host por causa do DNS do bridge).
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TTY=""; [ -t 0 ] && TTY="-it"
+exec docker run --rm $TTY --network host -v "$ROOT":/app gestao-publica-app:dev composer "$@"

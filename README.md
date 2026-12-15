@@ -1,0 +1,96 @@
+# Gestão Pública
+
+Plataforma SaaS **white-label** e **multi-tenant** de gestão pública para prefeituras, secretarias, autarquias, câmaras e órgãos estaduais. Ela é **modular**: cada órgão usa só os módulos que contratou.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Laravel 12 · PHP 8.4 (FrankenPHP) |
+| Painéis/UI | Filament 4 (Livewire 3) |
+| Multi-tenancy | stancl/tenancy 3, **um schema PostgreSQL por órgão** (`tenant_<id>`) |
+| Banco | PostgreSQL 16 |
+| Módulos | nwidart/laravel-modules (`Modules/<Pacote>`) |
+| Permissões | spatie/laravel-permission (perfis por órgão) |
+| Auditoria (LGPD) | owen-it/laravel-auditing |
+| Infra local | Docker Compose: app, queue, pgsql, redis, minio (S3), meilisearch, mailpit |
+
+## Subindo o ambiente
+
+Pré-requisito: apenas Docker.
+
+```bash
+cp .env.example .env
+docker compose build
+bin/composer install
+bin/artisan key:generate
+docker compose up -d
+bin/artisan filament:assets && bin/artisan storage:link
+bin/artisan dev:fresh          # recria banco central + schemas dos órgãos com dados demo
+```
+
+| URL | O que é | Login (dev) |
+|---|---|---|
+| http://localhost:8000/admin | Painel da **plataforma**: órgãos, domínios, licenças | `admin@plataforma.local` / `password` |
+| http://demo.localhost:8000/app | Painel do **órgão** demo (white-label) | `admin@demo.local` / `password` |
+| http://localhost:8025 | Mailpit (e-mails) | |
+| http://localhost:9001 | Console MinIO | `minio` / `minio-secret` |
+
+> Subdomínios `*.localhost` resolvem para 127.0.0.1 nos navegadores modernos.
+
+### Wrappers
+
+- `bin/artisan …` roda o artisan no container `app`.
+- `bin/composer …` roda o Composer na imagem da aplicação. Ele usa `--network host` porque, nesta máquina, o DNS da rede bridge do Docker falha. Pelo mesmo motivo o build também usa `network: host`.
+
+## Arquitetura
+
+```
+schema public (central)              schema tenant_<id> (um por órgão)
+├── tenants        (órgãos)          ├── users, roles, permissions
+├── domains                          ├── unidades (secretarias, CRAS, escolas…)
+├── tenant_modulos (licenças)        ├── audits (trilha do órgão)
+├── users          (admins plataf.)  └── tabelas dos módulos (Modules/*/database/migrations)
+└── audits
+```
+
+- **Identificação do órgão:** pelo domínio (`InitializeTenancyByDomain`). O painel `/admin` só responde nos domínios centrais (`CENTRAL_DOMAIN`). O painel `/app` só responde nos domínios dos órgãos.
+- **Provisionamento:** `App\Actions\CriarOrgao` cria o tenant e o schema, roda as migrations do tenant, semeia os perfis (`TenantDatabaseSeeder` + seeders dos módulos), cadastra o domínio e as licenças e cria o administrador.
+- **White-label:** nome de exibição, cor primária e brasão ficam na coluna `data` do tenant e são aplicados pelo `AppPanelProvider`.
+- **Licença de módulo:** o catálogo comercial fica em `config/modulos.php`, e a licença de cada órgão em `tenant_modulos`. Os resources de módulo usam o trait `App\Filament\Concerns\PertenceAModulo`. Sem licença ativa e vigente, o item some do menu e todas as ações retornam 403.
+- **Auditoria:** os models do núcleo implementam `Auditable`. Senhas e tokens nunca são gravados. Ações feitas pelo console também são auditadas.
+
+## Criando um módulo
+
+```bash
+bin/artisan module:make NomeDoModulo
+```
+
+Depois:
+1. Remova `routes/`, `app/Http`, `resources/assets`, `vite.config.js` e `package.json`. A UI do módulo é feita em Filament.
+2. Faça o provider estender `App\Support\Modulos\ModuloServiceProvider`. Assim as migrations não rodam no schema central.
+3. Registre o módulo em `config/modulos.php`, com `pacote` apontando para o nome do módulo.
+4. Coloque os resources em `Modules/<Pacote>/app/Filament/Resources`. Eles são descobertos automaticamente no painel `app`. Use `PertenceAModulo` com `$modulo = '<slug>'`.
+5. Crie as permissões do módulo em `database/seeders/<Pacote>DatabaseSeeder.php`. Elas são executadas em cada órgão.
+
+## Testes
+
+```bash
+bin/artisan test
+```
+
+Os testes usam o banco `gestao_testing`, que é recriado a cada teste junto com os schemas dos órgãos. O trait `Tests\Concerns\RecriaBanco` se recusa a rodar em qualquer banco cujo nome não termine em `_testing`. A CI (GitHub Actions) roda Pint e os testes com PostgreSQL.
+
+Para criar o banco de testes localmente (só uma vez):
+
+```bash
+docker compose exec pgsql psql -U gestao -d gestao -c "create database gestao_testing"
+```
+
+## Roadmap
+
+O plano completo está em `docs/plano.md`. Resumo:
+
+0. **Fundação** (em andamento): tenancy, painéis, núcleo (usuários, perfis, unidades, auditoria). Falta: cadastro único de pessoas/famílias e a exportação de dados por órgão.
+1. **Assistência Social (SUAS)**: famílias, Prontuário SUAS, atendimentos, encaminhamentos, benefícios eventuais, RMA.
+2. Educação (Educacenso) · 3. Saúde (e-SUS/RNDS) · 4. Protocolo, Compras/PNCP, Almoxarifado, Patrimônio, Frota, Transparência · 5. Contabilidade SIAFIC, Folha/eSocial, Tributos.

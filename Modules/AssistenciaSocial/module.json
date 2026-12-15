@@ -1,0 +1,11 @@
+{
+    "name": "AssistenciaSocial",
+    "alias": "assistencia-social",
+    "description": "Gestão socioassistencial (SUAS): famílias, atendimentos, encaminhamentos, benefícios eventuais, RMA.",
+    "keywords": ["suas", "cras", "creas", "assistencia social"],
+    "priority": 0,
+    "providers": [
+        "Modules\\AssistenciaSocial\\Providers\\AssistenciaSocialServiceProvider"
+    ],
+    "files": []
+}
