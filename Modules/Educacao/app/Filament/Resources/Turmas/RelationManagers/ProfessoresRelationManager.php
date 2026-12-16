@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Turmas\RelationManagers;
 
 use App\Models\User;
+use App\Support\Modulos\Modulos;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
@@ -73,6 +74,6 @@ class ProfessoresRelationManager extends RelationManager
 
     public static function canViewForRecord($ownerRecord, string $pageClass): bool
     {
-        return auth()->user()?->canAny(['edu.turmas.gerenciar', 'edu.alunos.visualizar']) ?? false;
+        return Modulos::habilitado('educacao.diario') && (auth()->user()?->canAny(['edu.turmas.gerenciar', 'edu.alunos.visualizar']) ?? false);
     }
 }

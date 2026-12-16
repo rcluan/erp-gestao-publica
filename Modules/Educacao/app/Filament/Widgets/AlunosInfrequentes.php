@@ -21,7 +21,7 @@ class AlunosInfrequentes extends TableWidget
 
     public static function canView(): bool
     {
-        return Modulos::habilitado('educacao') && (auth()->user()?->can('edu.relatorios.visualizar') ?? false);
+        return Modulos::habilitado('educacao.diario') && (auth()->user()?->can('edu.relatorios.visualizar') ?? false);
     }
 
     public function table(Table $table): Table

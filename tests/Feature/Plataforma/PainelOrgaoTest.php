@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Rules\Cpf;
 use Illuminate\Auth\Events\Login;
 use OwenIt\Auditing\Models\Audit;
+use Spatie\Permission\Models\Permission;
 use Tests\Concerns\RecriaBanco;
 use Tests\Fixtures\RecursoSocialFalso;
 use Tests\TestCase;
@@ -69,11 +70,16 @@ class PainelOrgaoTest extends TestCase
         });
     }
 
-    public function test_permissoes_do_modulo_sao_semeadas_no_orgao(): void
+    public function test_permissoes_do_modulo_so_valem_com_licenca(): void
     {
-        $this->orgao('demo')->run(function () {
+        $this->orgao('semsocial')->run(function () {
             $admin = User::first();
-            $this->assertTrue($admin->can('social.prontuario.visualizar'));
+            $this->assertTrue(Permission::where('name', 'social.prontuario.visualizar')->exists());
+            $this->assertFalse($admin->can('social.prontuario.visualizar'));
+        });
+
+        $this->orgao('comsocial', ['assistencia-social'])->run(function () {
+            $this->assertTrue(User::first()->can('social.prontuario.visualizar'));
         });
     }
 

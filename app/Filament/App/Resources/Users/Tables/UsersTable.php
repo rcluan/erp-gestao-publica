@@ -19,12 +19,12 @@ class UsersTable
                 TextColumn::make('name')->label('Nome')->searchable()->sortable()->description(fn ($record) => $record->email),
                 TextColumn::make('cpf')->label('CPF')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('unidade.nome')->label('Lotação'),
-                TextColumn::make('roles.name')->label('Perfis')->badge(),
+                TextColumn::make('roles.rotulo')->label('Perfis')->badge(),
                 IconColumn::make('ativo')->boolean(),
                 TextColumn::make('ultimo_acesso_em')->label('Último acesso')->since()->sortable(),
             ])
             ->filters([
-                SelectFilter::make('roles')->label('Perfil')->relationship('roles', 'name'),
+                SelectFilter::make('roles')->label('Perfil')->relationship('roles', 'rotulo'),
                 SelectFilter::make('unidade_id')->label('Lotação')->relationship('unidade', 'nome'),
                 TernaryFilter::make('ativo'),
             ])

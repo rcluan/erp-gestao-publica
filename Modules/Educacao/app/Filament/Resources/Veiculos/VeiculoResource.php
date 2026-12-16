@@ -27,7 +27,7 @@ class VeiculoResource extends Resource
 {
     use RecursoDeModulo;
 
-    protected static string $modulo = 'educacao';
+    protected static string $modulo = 'educacao.transporte';
 
     protected static string $permissaoGerenciar = 'edu.transporte.gerenciar';
 

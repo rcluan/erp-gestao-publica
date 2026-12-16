@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Matriculas;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Support\Modulos\Modulos;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
@@ -86,12 +87,14 @@ class MatriculaResource extends Resource
             TextEntry::make('escola.nome')->label('Escola'),
             TextEntry::make('serie.nome')->label('Série'),
             TextEntry::make('turma.nome')->label('Turma')->placeholder('Aguardando enturmação'),
-            IconEntry::make('utiliza_transporte')->label('Transporte escolar')->boolean(),
+            IconEntry::make('utiliza_transporte')->label('Transporte escolar')->boolean()
+                ->visible(fn () => Modulos::habilitado('educacao.transporte')),
             TextEntry::make('data_matricula')->label('Data da matrícula')->date('d/m/Y'),
             TextEntry::make('data_enturmacao')->label('Enturmação')->date('d/m/Y')->placeholder('—'),
             TextEntry::make('data_saida')->label('Saída')->date('d/m/Y')->placeholder('—'),
             TextEntry::make('motivo_saida')->label('Motivo da saída')->placeholder('—'),
             Section::make('Rendimento escolar')->columnSpanFull()->collapsible()
+                ->visible(fn () => Modulos::habilitado('educacao.diario'))
                 ->schema([View::make('educacao::rendimento')]),
         ]);
     }

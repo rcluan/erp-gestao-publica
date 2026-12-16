@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Tenants\Pages;
 
 use App\Actions\CriarOrgao;
+use App\Filament\Admin\Resources\Tenants\Schemas\TenantForm;
 use App\Filament\Admin\Resources\Tenants\TenantResource;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -15,9 +16,9 @@ class CreateTenant extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         return app(CriarOrgao::class)(
-            Arr::except($data, ['dominio', 'modulos_licenciados', 'admin']),
+            Arr::except($data, ['dominio', 'modulos_licenciados', 'recursos', 'admin']),
             $data['dominio'],
-            $data['modulos_licenciados'] ?? [],
+            TenantForm::licencasDoFormulario($data),
             $data['admin'],
         );
     }

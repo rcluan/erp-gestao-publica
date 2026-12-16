@@ -23,6 +23,12 @@ class DocumentosController
     public function documento(Request $request, string $tipo, int $id)
     {
         abort_unless(Modulos::habilitado('educacao'), 403, 'Módulo não contratado.');
+        $this->exigirFuncionalidade(match ($tipo) {
+            'boletim', 'historico', 'mapa-frequencia' => 'diario',
+            'lista-rota' => 'transporte',
+            'cardapio' => 'alimentacao',
+            default => 'nucleo',
+        });
         $user = $request->user();
 
         return match ($tipo) {
@@ -51,6 +57,12 @@ class DocumentosController
             default => abort(404),
         };
         abort_unless($user->canAny($permissoes), 403);
+        $this->exigirFuncionalidade(match ($tipo) {
+            'bolsa-familia' => 'diario',
+            'transporte' => 'transporte',
+            'agricultura-familiar', 'estoque', 'refeicoes', 'restricoes-alimentares' => 'alimentacao',
+            default => 'nucleo',
+        });
 
         $escola = $request->integer('escola') ? Escola::visiveisPara($user)->findOrFail($request->integer('escola')) : null;
 
@@ -63,6 +75,11 @@ class DocumentosController
             'refeicoes' => $this->docs->refeicoes($user, $escola, $this->mes($request)),
             'restricoes-alimentares' => $this->docs->restricoesAlimentares($user, $escola),
         };
+    }
+
+    private function exigirFuncionalidade(string $recurso): void
+    {
+        abort_unless(Modulos::habilitado("educacao.{$recurso}"), 403, 'Funcionalidade não contratada.');
     }
 
     private function ano(Request $request): AnoLetivo

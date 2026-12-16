@@ -2,6 +2,7 @@
 
 namespace Modules\Educacao\Filament\Support;
 
+use App\Support\Modulos\Modulos;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -96,7 +97,8 @@ class MatriculaCampos
 
     public static function camposNovaMatricula(): array
     {
-        return [...static::destino(), Toggle::make('utiliza_transporte')->label('Utiliza transporte escolar')];
+        return [...static::destino(), Toggle::make('utiliza_transporte')->label('Utiliza transporte escolar')
+            ->visible(fn () => Modulos::habilitado('educacao.transporte'))];
     }
 
     /** Executa a regra de negócio e transforma erros em notificação (ações em modal). */

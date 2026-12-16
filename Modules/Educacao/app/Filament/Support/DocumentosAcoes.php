@@ -2,6 +2,7 @@
 
 namespace Modules\Educacao\Filament\Support;
 
+use App\Support\Modulos\Modulos;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
@@ -26,6 +27,7 @@ final class DocumentosAcoes
                 ->visible(fn () => auth()->user()->can('edu.matriculas.gerenciar'))
                 ->url(fn (Matricula $record) => self::url('declaracao-matricula', $record->id), shouldOpenInNewTab: true),
             Action::make('boletim')->label('Boletim escolar')->icon(Heroicon::OutlinedAcademicCap)
+                ->visible(fn () => Modulos::habilitado('educacao.diario'))
                 ->url(fn (Matricula $record) => self::url('boletim', $record->id), shouldOpenInNewTab: true),
         ])->label('Documentos')->icon(Heroicon::OutlinedPrinter)->button()->color('gray');
     }
@@ -36,6 +38,7 @@ final class DocumentosAcoes
             Action::make('ficha')->label('Ficha do aluno')->icon(Heroicon::OutlinedIdentification)
                 ->url(fn (Aluno $record) => self::url('ficha-aluno', $record->id), shouldOpenInNewTab: true),
             Action::make('historico')->label('Histórico escolar')->icon(Heroicon::OutlinedAcademicCap)
+                ->visible(fn () => Modulos::habilitado('educacao.diario'))
                 ->url(fn (Aluno $record) => self::url('historico', $record->id), shouldOpenInNewTab: true),
         ])->label('Documentos')->icon(Heroicon::OutlinedPrinter)->button()->color('gray');
     }
@@ -46,6 +49,7 @@ final class DocumentosAcoes
             Action::make('lista')->label('Relação de alunos')->icon(Heroicon::OutlinedQueueList)
                 ->url(fn (Turma $record) => self::url('lista-turma', $record->id), shouldOpenInNewTab: true),
             Action::make('mapa')->label('Mapa de frequência')->icon(Heroicon::OutlinedCalendarDays)
+                ->visible(fn () => Modulos::habilitado('educacao.diario'))
                 ->schema(fn (Turma $record) => [
                     TextInput::make('mes')->label('Mês')->type('month')->required()->default(now()->format('Y-m')),
                     Select::make('componente')->label('Componente')->placeholder('Todos')

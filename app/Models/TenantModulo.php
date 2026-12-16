@@ -12,11 +12,12 @@ class TenantModulo extends Model
 
     protected $table = 'tenant_modulos';
 
-    protected $fillable = ['tenant_id', 'modulo', 'ativo', 'valido_ate'];
+    protected $fillable = ['tenant_id', 'modulo', 'recursos', 'ativo', 'valido_ate'];
 
     protected $casts = [
         'ativo' => 'boolean',
         'valido_ate' => 'date',
+        'recursos' => 'array',
     ];
 
     public function tenant(): BelongsTo

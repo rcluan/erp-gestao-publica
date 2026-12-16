@@ -20,7 +20,7 @@ class IndicadoresAlimentacao extends StatsOverviewWidget
 
     public static function canView(): bool
     {
-        return Modulos::habilitado('educacao') && (auth()->user()?->can('edu.alimentacao.gerenciar') ?? false);
+        return Modulos::habilitado('educacao.alimentacao') && (auth()->user()?->can('edu.alimentacao.gerenciar') ?? false);
     }
 
     protected function getStats(): array

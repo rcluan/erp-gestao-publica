@@ -34,17 +34,17 @@ class Relatorios extends Page
 
     protected static ?int $navigationSort = 50;
 
-    /** tipo => [rótulo, grupo, permissões (qualquer uma)] */
+    /** tipo => [rótulo, grupo, permissões (qualquer uma), funcionalidade] */
     public const TIPOS = [
-        'quantitativo' => ['Quantitativo de matrículas e vagas (por escola/turma)', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
-        'lista-turma' => ['Relação de alunos da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
-        'mapa-frequencia' => ['Mapa de frequência mensal da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
-        'bolsa-familia' => ['Frequência dos beneficiários do Bolsa Família', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
-        'transporte' => ['Transporte escolar: rotas, ocupação e pendências', 'Transporte escolar', ['edu.transporte.gerenciar', 'edu.relatorios.visualizar']],
-        'refeicoes' => ['Refeições servidas no mês', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
-        'estoque' => ['Posição de estoque de gêneros', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
-        'restricoes-alimentares' => ['Alunos com restrições alimentares', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
-        'agricultura-familiar' => ['PNAE: aquisições da agricultura familiar', 'Alimentação escolar', ['edu.alimentacao.gerenciar']],
+        'quantitativo' => ['Quantitativo de matrículas e vagas (por escola/turma)', 'Matrículas e frequência', ['edu.relatorios.visualizar'], 'nucleo'],
+        'lista-turma' => ['Relação de alunos da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar'], 'nucleo'],
+        'mapa-frequencia' => ['Mapa de frequência mensal da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar'], 'diario'],
+        'bolsa-familia' => ['Frequência dos beneficiários do Bolsa Família', 'Matrículas e frequência', ['edu.relatorios.visualizar'], 'diario'],
+        'transporte' => ['Transporte escolar: rotas, ocupação e pendências', 'Transporte escolar', ['edu.transporte.gerenciar', 'edu.relatorios.visualizar'], 'transporte'],
+        'refeicoes' => ['Refeições servidas no mês', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar'], 'alimentacao'],
+        'estoque' => ['Posição de estoque de gêneros', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar'], 'alimentacao'],
+        'restricoes-alimentares' => ['Alunos com restrições alimentares', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar'], 'alimentacao'],
+        'agricultura-familiar' => ['PNAE: aquisições da agricultura familiar', 'Alimentação escolar', ['edu.alimentacao.gerenciar'], 'alimentacao'],
     ];
 
     /** @return array<string, array<string, string>> opções agrupadas permitidas ao usuário */
@@ -52,7 +52,7 @@ class Relatorios extends Page
     {
         $user = auth()->user();
 
-        return collect(self::TIPOS)->filter(fn ($t) => $user?->canAny($t[2]))
+        return collect(self::TIPOS)->filter(fn ($t) => Modulos::habilitado('educacao.'.$t[3]) && $user?->canAny($t[2]))
             ->groupBy(fn ($t) => $t[1], preserveKeys: true)
             ->map(fn ($g) => $g->map(fn ($t) => $t[0])->all())->all();
     }

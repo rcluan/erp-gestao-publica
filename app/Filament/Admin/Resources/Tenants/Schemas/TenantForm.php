@@ -60,8 +60,9 @@ class TenantForm
             Section::make('Módulos licenciados')->columnSpanFull()
                 ->description('O que o contrato deste órgão cobre. O núcleo está sempre incluído.')
                 ->schema([
-                    CheckboxList::make('modulos_licenciados')->hiddenLabel()
+                    CheckboxList::make('modulos_licenciados')->hiddenLabel()->live()
                         ->options(Modulos::opcoesLicenciaveis())->columns(2)->bulkToggleable(),
+                    ...self::funcionalidades(),
                 ]),
 
             Section::make('Administrador do órgão')->columns(3)->columnSpanFull()->visibleOn('create')
@@ -73,6 +74,29 @@ class TenantForm
                         ->required()->minLength(8),
                 ]),
         ]);
+    }
+
+    /** Uma lista de funcionalidades opcionais por módulo, visível quando o módulo está marcado. */
+    private static function funcionalidades(): array
+    {
+        return collect(Modulos::catalogo())
+            ->filter(fn ($m, $slug) => Modulos::recursosOpcionais($slug) !== [])
+            ->map(fn ($m, $slug) => CheckboxList::make("recursos.{$slug}")
+                ->label("Funcionalidades contratadas: {$m['nome']}")
+                ->helperText('Desmarcar esconde a funcionalidade do órgão sem apagar os dados já registrados.')
+                ->options(Modulos::recursosOpcionais($slug))->columns(2)->bulkToggleable()
+                ->default(array_keys(Modulos::recursosOpcionais($slug)))
+                ->visible(fn (Get $get) => in_array($slug, $get('modulos_licenciados') ?? [], true)))
+            ->values()->all();
+    }
+
+    /** Monta slug => funcionalidades a partir do formulário (só módulos marcados). */
+    public static function licencasDoFormulario(array $data): array
+    {
+        return collect($data['modulos_licenciados'] ?? [])->mapWithKeys(fn ($slug) => [
+            $slug => Modulos::recursosOpcionais($slug) === [] || ! array_key_exists($slug, $data['recursos'] ?? [])
+                ? null : array_values($data['recursos'][$slug] ?? []),
+        ])->all();
     }
 
     public const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];

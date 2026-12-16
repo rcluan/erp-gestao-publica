@@ -43,15 +43,17 @@ class IndicadoresEducacao extends StatsOverviewWidget
         $ativas = (clone $matriculas)->count();
         $semTurma = (clone $matriculas)->whereNull('turma_id')->count();
         $vagas = (int) Turma::visiveisPara($user)->where('ano_letivo_id', $ano->id)->where('ativo', true)->sum('vagas');
-        $infrequentes = (clone $matriculas)->whereIn('id', Rendimento::idsInfrequentes($ano))->count();
+        $diario = Modulos::habilitado('educacao.diario');
+        $comTransporte = Modulos::habilitado('educacao.transporte');
+        $infrequentes = $diario ? (clone $matriculas)->whereIn('id', Rendimento::idsInfrequentes($ano))->count() : 0;
         $bolsa = (clone $matriculas)->whereHas('aluno', fn ($query) => $query->where('beneficiario_bolsa_familia', true))->count();
-        $transporte = (clone $matriculas)->where('utiliza_transporte', true)->count();
-        $semRota = app(TransporteEscolar::class)->semRota($ano, Matricula::visiveisPara($user))->count();
+        $transporte = $comTransporte ? (clone $matriculas)->where('utiliza_transporte', true)->count() : 0;
+        $semRota = $comTransporte ? app(TransporteEscolar::class)->semRota($ano, Matricula::visiveisPara($user))->count() : 0;
         $escolas = Escola::visiveisPara($user)->where('ativo', true)->count();
 
         $ocupacao = $vagas ? round(($ativas - $semTurma) * 100 / $vagas) : null;
 
-        return [
+        return array_values(array_filter([
             Stat::make('Matrículas ativas', number_format($ativas, 0, ',', '.'))
                 ->description("{$escolas} escola(s)")->icon('heroicon-o-academic-cap'),
             Stat::make('Ocupação das turmas', $ocupacao !== null ? "{$ocupacao}%" : '—')
@@ -59,11 +61,11 @@ class IndicadoresEducacao extends StatsOverviewWidget
                 ->color($ocupacao !== null && $ocupacao > 95 ? 'danger' : 'success'),
             Stat::make('Aguardando turma', $semTurma)
                 ->description('matrículas sem enturmação')->color($semTurma ? 'warning' : 'success'),
-            Stat::make('Abaixo da frequência mínima', $infrequentes)
-                ->description('mínimo de '.number_format((float) $ano->frequencia_minima, 0).'% no ano')->color($infrequentes ? 'danger' : 'success'),
+            $diario ? Stat::make('Abaixo da frequência mínima', $infrequentes)
+                ->description('mínimo de '.number_format((float) $ano->frequencia_minima, 0).'% no ano')->color($infrequentes ? 'danger' : 'success') : null,
             Stat::make('Bolsa Família', $bolsa)->description('estudantes beneficiários'),
-            Stat::make('Transporte escolar', $transporte)
-                ->description($semRota ? "{$semRota} sem rota definida" : 'todos com rota definida')->color($semRota ? 'warning' : 'success'),
-        ];
+            $comTransporte ? Stat::make('Transporte escolar', $transporte)
+                ->description($semRota ? "{$semRota} sem rota definida" : 'todos com rota definida')->color($semRota ? 'warning' : 'success') : null,
+        ]));
     }
 }

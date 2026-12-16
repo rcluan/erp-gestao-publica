@@ -67,9 +67,11 @@ schema public (central)              schema tenant_<id> (um por órgão)
 ```
 
 - **Identificação do órgão:** pelo domínio (`InitializeTenancyByDomain`). O painel `/admin` só responde nos domínios centrais (`CENTRAL_DOMAIN`). O painel `/app` só responde nos domínios dos órgãos.
-- **Provisionamento:** `App\Actions\CriarOrgao` cria o tenant e o schema, roda as migrations do tenant, semeia os perfis (`TenantDatabaseSeeder` + seeders dos módulos), cadastra o domínio e as licenças e cria o administrador.
+- **Provisionamento:** `App\Actions\CriarOrgao` cria o tenant e o schema, roda as migrations do tenant, sincroniza permissões e perfis padrão (`App\Support\Modulos\Acesso`), cadastra o domínio e as licenças e cria o administrador.
 - **White-label:** nome de exibição, cor primária e brasão ficam na coluna `data` do tenant e são aplicados pelo `AppPanelProvider`.
 - **Licença de módulo:** o catálogo comercial fica em `config/modulos.php`, e a licença de cada órgão em `tenant_modulos`. Os resources de módulo usam o trait `App\Filament\Concerns\PertenceAModulo`. Sem licença ativa e vigente, o item some do menu e todas as ações retornam 403.
+- **Funcionalidades contratáveis:** cada módulo é dividido em `recursos` no catálogo (ex.: Educação = núcleo + diário + transporte + alimentação). O núcleo (`obrigatorio`) vem sempre. Os demais são marcados por órgão no painel da plataforma e ficam em `tenant_modulos.recursos` (`null` = todos). `Modulos::habilitado('educacao.transporte')` controla telas, widgets, relatórios e documentos. Além disso, um `Gate::before` nega qualquer permissão de funcionalidade não contratada, inclusive ao administrador. Ao desligar, os dados são preservados; ao religar, tudo volta.
+- **Perfis de acesso:** são editáveis pelo administrador do órgão em *Administração → Perfis de acesso* (`App\Models\Perfil`, que estende o `Role` do spatie com rótulo, descrição e módulo de origem). As permissões aparecem agrupadas por módulo e funcionalidade, e só as contratadas aparecem. Os perfis padrão do catálogo são criados uma única vez e nunca sobrescritos. O perfil `administrador` é protegido e sempre recebe todas as permissões. Depois de cada deploy que mexa no catálogo, rode `bin/artisan orgaos:sincronizar-acesso` (ou `... <id>` para um órgão).
 - **Cadastro único:** pessoas e famílias são do núcleo e são reutilizadas por todos os módulos. Há detecção de possível duplicidade (nome + nascimento + mãe), que exige confirmação no formulário. O CPF é sempre gravado no formato com máscara e o NIS e o CNS só com dígitos. A composição familiar e o responsável familiar seguem o padrão do CadÚnico.
 - **Exportação por órgão (portabilidade):** `bin/artisan orgao:exportar <id>` ou o botão "Exportar dados" no painel da plataforma, que roda em fila e notifica com link assinado válido por 24h. O pacote traz `dump.sql`, `csv/` (formato aberto), `dicionario.json`, `orgao.json`, `arquivos/` e o `.sha256`. Hash de senha e tokens nunca saem. Ver `App\Actions\ExportarOrgao`.
 - **Auditoria:** os models do núcleo implementam `Auditable`. Senhas e tokens nunca são gravados. Ações feitas pelo console também são auditadas.
@@ -85,7 +87,8 @@ Depois:
 2. Faça o provider estender `App\Support\Modulos\ModuloServiceProvider`. Assim as migrations não rodam no schema central.
 3. Registre o módulo em `config/modulos.php`, com `pacote` apontando para o nome do módulo.
 4. Coloque os resources em `Modules/<Pacote>/app/Filament/Resources`. Eles são descobertos automaticamente no painel `app`. Use `PertenceAModulo` com `$modulo = '<slug>'`.
-5. Crie as permissões do módulo em `database/seeders/<Pacote>DatabaseSeeder.php`. Elas são executadas em cada órgão.
+5. Declare em `config/modulos.php` os `recursos` (funcionalidades, com as permissões e seus rótulos) e os `perfis` padrão do módulo. O seeder do módulo fica só para dados de referência.
+6. Funcionalidade opcional: use `$modulo = '<slug>.<recurso>'` no resource ou `Modulos::habilitado('<slug>.<recurso>')` na tela.
 
 ## Testes
 

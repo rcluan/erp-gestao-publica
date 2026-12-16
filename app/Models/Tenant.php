@@ -56,28 +56,50 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     }
 
     /** Memo por instância: o menu consulta a licença várias vezes por requisição. */
-    protected ?array $modulosAtivosCache = null;
+    protected ?array $licencasCache = null;
+
+    /**
+     * Licenças ativas e vigentes: slug do módulo => funcionalidades opcionais contratadas (null = todas).
+     *
+     * @return array<string, ?list<string>>
+     */
+    public function licencas(): array
+    {
+        return $this->licencasCache ??= $this->modulos()
+            ->where('ativo', true)
+            ->where(fn ($q) => $q->whereNull('valido_ate')->orWhereDate('valido_ate', '>=', now()))
+            ->get(['modulo', 'recursos'])
+            ->mapWithKeys(fn (TenantModulo $l) => [$l->modulo => $l->recursos])
+            ->all();
+    }
 
     /** Slugs dos módulos com licença ativa e vigente. */
     public function modulosAtivos(): array
     {
-        return $this->modulosAtivosCache ??= $this->modulos()
-            ->where('ativo', true)
-            ->where(fn ($q) => $q->whereNull('valido_ate')->orWhereDate('valido_ate', '>=', now()))
-            ->pluck('modulo')
-            ->all();
+        return array_keys($this->licencas());
     }
 
     public function refresh()
     {
-        $this->modulosAtivosCache = null;
+        $this->licencasCache = null;
 
         return parent::refresh();
     }
 
     public function temModulo(string $modulo): bool
     {
-        return in_array($modulo, $this->modulosAtivos(), true);
+        return array_key_exists($modulo, $this->licencas());
+    }
+
+    /** Funcionalidade opcional contratada? (licença sem lista = todas as funcionalidades) */
+    public function temRecurso(string $modulo, string $recurso): bool
+    {
+        if (! $this->temModulo($modulo)) {
+            return false;
+        }
+        $recursos = $this->licencas()[$modulo];
+
+        return $recursos === null || in_array($recurso, $recursos, true);
     }
 
     public function nomeExibicao(): string

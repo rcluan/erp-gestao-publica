@@ -14,7 +14,7 @@ trait PaginaDoDiario
 
     public static function canAccess(): bool
     {
-        return Modulos::habilitado('educacao')
+        return Modulos::habilitado('educacao.diario')
             && (auth()->user()?->canAny(['edu.diario.lancar', 'edu.diario.todas']) ?? false);
     }
 

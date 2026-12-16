@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Resources\Users\Schemas;
 
+use App\Models\Perfil;
 use App\Rules\Cpf;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -29,8 +30,10 @@ class UserForm
                 Select::make('unidades')->label('Unidades em que atua')
                     ->relationship('unidades', 'nome')->multiple()->preload()
                     ->helperText('Restringe a visão de atendimentos às unidades selecionadas (módulos).'),
-                Select::make('roles')->label('Perfis')
-                    ->relationship('roles', 'name')->multiple()->preload()->required(),
+                Select::make('roles')->label('Perfis de acesso')
+                    ->relationship('roles', 'rotulo', fn ($query) => $query->disponiveis())
+                    ->getOptionLabelFromRecordUsing(fn (Perfil $record) => $record->nomeExibicao())
+                    ->multiple()->preload()->required(),
                 Toggle::make('ativo')->default(true)->inline(false)
                     ->helperText('Usuários não são excluídos: inative para bloquear o acesso.'),
             ]),

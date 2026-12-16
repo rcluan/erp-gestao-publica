@@ -2,9 +2,11 @@
 
 namespace App\Filament\Admin\Resources\Tenants\Pages;
 
+use App\Filament\Admin\Resources\Tenants\Schemas\TenantForm;
 use App\Filament\Admin\Resources\Tenants\TenantResource;
 use App\Jobs\ExportarOrgaoJob;
 use App\Models\Tenant;
+use App\Support\Modulos\Modulos;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -41,6 +43,9 @@ class EditTenant extends EditRecord
 
         return $data + [
             'modulos_licenciados' => $tenant->modulos()->where('ativo', true)->pluck('modulo')->all(),
+            'recursos' => $tenant->modulos()->get()->mapWithKeys(fn ($l) => [
+                $l->modulo => $l->recursos ?? array_keys(Modulos::recursosOpcionais($l->modulo)),
+            ])->all(),
             'nome_exibicao' => $tenant->nome_exibicao,
             'cor_primaria' => $tenant->cor_primaria,
             'brasao_path' => $tenant->brasao_path,
@@ -51,13 +56,13 @@ class EditTenant extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         DB::transaction(function () use ($record, $data) {
-            $record->update(Arr::except($data, ['modulos_licenciados', 'id']));
+            $record->update(Arr::except($data, ['modulos_licenciados', 'recursos', 'id']));
 
-            $selecionados = $data['modulos_licenciados'] ?? [];
+            $licencas = TenantForm::licencasDoFormulario($data);
             // Desativa (não apaga) para manter o histórico de licenças.
-            $record->modulos()->whereNotIn('modulo', $selecionados)->update(['ativo' => false]);
-            foreach ($selecionados as $modulo) {
-                $record->modulos()->updateOrCreate(['modulo' => $modulo], ['ativo' => true]);
+            $record->modulos()->whereNotIn('modulo', array_keys($licencas))->update(['ativo' => false]);
+            foreach ($licencas as $modulo => $recursos) {
+                $record->modulos()->updateOrCreate(['modulo' => $modulo], ['ativo' => true, 'recursos' => $recursos]);
             }
         });
 

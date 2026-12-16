@@ -15,7 +15,8 @@ class CriarOrgao
 {
     /**
      * @param  array{id?:string, nome:string, tipo?:string, cnpj?:?string, uf?:?string, municipio_ibge?:?string, cor_primaria?:?string, nome_exibicao?:?string}  $dados
-     * @param  list<string>  $modulos  slugs de config/modulos.php
+     * @param  array<int|string, string|list<string>>  $modulos  slugs de config/modulos.php (todas as funcionalidades)
+     *                                                           ou slug => funcionalidades opcionais contratadas
      * @param  array{name:string, email:string, password:string}  $admin
      */
     public function __invoke(array $dados, string $dominio, array $modulos, array $admin): Tenant
@@ -28,8 +29,8 @@ class CriarOrgao
         DB::transaction(function () use ($tenant, $dominio, $modulos) {
             $tenant->domains()->create(['domain' => Str::lower($dominio)]);
 
-            foreach (array_unique($modulos) as $modulo) {
-                $tenant->modulos()->create(['modulo' => $modulo, 'ativo' => true]);
+            foreach (static::normalizarLicencas($modulos) as $modulo => $recursos) {
+                $tenant->modulos()->create(['modulo' => $modulo, 'recursos' => $recursos, 'ativo' => true]);
             }
         });
 
@@ -39,6 +40,21 @@ class CriarOrgao
         });
 
         return $tenant;
+    }
+
+    /**
+     * ['educacao', 'saude' => ['x']] → ['educacao' => null, 'saude' => ['x']] (null = todas as funcionalidades).
+     *
+     * @return array<string, ?list<string>>
+     */
+    public static function normalizarLicencas(array $modulos): array
+    {
+        $licencas = [];
+        foreach ($modulos as $chave => $valor) {
+            is_int($chave) ? $licencas[$valor] = null : $licencas[$chave] = array_values((array) $valor);
+        }
+
+        return $licencas;
     }
 
     /** Id do tenant vira nome do schema (tenant_<id>): só [a-z0-9_]. */

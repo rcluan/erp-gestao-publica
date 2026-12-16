@@ -22,7 +22,7 @@ class FornecedorResource extends Resource
 {
     use RecursoDeModulo;
 
-    protected static string $modulo = 'educacao';
+    protected static string $modulo = 'educacao.alimentacao';
 
     protected static string $permissaoGerenciar = 'edu.alimentacao.gerenciar';
 

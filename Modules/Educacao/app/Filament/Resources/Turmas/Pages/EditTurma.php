@@ -2,6 +2,7 @@
 
 namespace Modules\Educacao\Filament\Resources\Turmas\Pages;
 
+use App\Support\Modulos\Modulos;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -19,7 +20,7 @@ class EditTurma extends EditRecord
         return [
             DocumentosAcoes::turma(),
             Action::make('resultadoFinal')->label('Fechar resultado final')->icon(Heroicon::OutlinedCheckBadge)->color('warning')
-                ->visible(fn () => auth()->user()->can('edu.turmas.gerenciar'))
+                ->visible(fn () => Modulos::habilitado('educacao.diario') && auth()->user()->can('edu.turmas.gerenciar'))
                 ->requiresConfirmation()
                 ->modalDescription('Alunos cursando com todas as notas lançadas passam a "Aprovado" ou "Reprovado" (média e frequência mínima do ano letivo). Alunos com notas pendentes não são alterados.')
                 ->action(function () {
