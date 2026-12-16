@@ -23,27 +23,7 @@ class PessoaForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Section::make('Identificação')->columns(4)->columnSpanFull()->schema([
-                TextInput::make('nome')->label('Nome civil')->required()->maxLength(255)->columnSpan(2)
-                    ->live(onBlur: true),
-                TextInput::make('nome_social')->label('Nome social')->maxLength(255)->columnSpan(2),
-                DatePicker::make('data_nascimento')->label('Data de nascimento')->maxDate(now())
-                    ->live(onBlur: true),
-                Select::make('sexo')->options(Pessoa::SEXOS),
-                Select::make('raca_cor')->label('Cor/raça')->options(Pessoa::RACAS_CORES),
-                Toggle::make('possui_deficiencia')->label('Pessoa com deficiência')->inline(false),
-                TextInput::make('nome_mae')->label('Nome da mãe')->columnSpan(2)->live(onBlur: true),
-                TextInput::make('nome_pai')->label('Nome do pai')->columnSpan(2),
-
-                // Alerta de possível duplicidade (mesmo nome + nascimento + mãe)
-                Text::make(fn (Get $get, ?Pessoa $record) => 'Possível duplicidade: '.self::duplicadas($get, $record)
-                    ->map(fn (Pessoa $p) => "{$p->nome} (#{$p->id}".($p->cpf ? ", CPF {$p->cpf}" : '').')')->implode('; '))
-                    ->color('danger')->columnSpanFull()
-                    ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
-                Checkbox::make('confirmo_nao_duplicada')->label('Confirmo que é outra pessoa')
-                    ->accepted()->dehydrated(false)->columnSpanFull()
-                    ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
-            ]),
+            static::identificacao(),
 
             Section::make('Documentos e contato')->columns(4)->columnSpanFull()->schema([
                 TextInput::make('cpf')->label('CPF')->mask('999.999.999-99')->rule(new Cpf)
@@ -75,6 +55,45 @@ class PessoaForm
 
             Textarea::make('observacoes')->label('Observações')->columnSpanFull(),
         ]);
+    }
+
+    /** Seção de identificação com alerta de duplicidade (reusada em cadastros rápidos de outros módulos). */
+    public static function identificacao(): Section
+    {
+        return Section::make('Identificação')->columns(4)->columnSpanFull()->schema([
+            TextInput::make('nome')->label('Nome civil')->required()->maxLength(255)->columnSpan(2)
+                ->live(onBlur: true),
+            TextInput::make('nome_social')->label('Nome social')->maxLength(255)->columnSpan(2),
+            DatePicker::make('data_nascimento')->label('Data de nascimento')->maxDate(now())
+                ->live(onBlur: true),
+            Select::make('sexo')->options(Pessoa::SEXOS),
+            Select::make('raca_cor')->label('Cor/raça')->options(Pessoa::RACAS_CORES),
+            Toggle::make('possui_deficiencia')->label('Pessoa com deficiência')->inline(false),
+            TextInput::make('nome_mae')->label('Nome da mãe')->columnSpan(2)->live(onBlur: true),
+            TextInput::make('nome_pai')->label('Nome do pai')->columnSpan(2),
+
+            // Alerta de possível duplicidade (mesmo nome + nascimento + mãe)
+            Text::make(fn (Get $get, ?Pessoa $record) => 'Possível duplicidade: '.self::duplicadas($get, $record)
+                ->map(fn (Pessoa $p) => "{$p->nome} (#{$p->id}".($p->cpf ? ", CPF {$p->cpf}" : '').')')->implode('; '))
+                ->color('danger')->columnSpanFull()
+                ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
+            Checkbox::make('confirmo_nao_duplicada')->label('Confirmo que é outra pessoa')
+                ->accepted()->dehydrated(false)->columnSpanFull()
+                ->visible(fn (Get $get, ?Pessoa $record) => self::duplicadas($get, $record)->isNotEmpty()),
+        ]);
+    }
+
+    /** Campos mínimos para cadastrar uma pessoa a partir de outro módulo (ex.: novo aluno). */
+    public static function cadastroRapido(): array
+    {
+        return [
+            static::identificacao(),
+            Section::make('Documentos')->columns(3)->columnSpanFull()->schema([
+                TextInput::make('cpf')->label('CPF')->mask('999.999.999-99')->rule(new Cpf)->unique('pessoas', 'cpf'),
+                TextInput::make('nis')->label('NIS')->mask('99999999999')->unique('pessoas', 'nis'),
+                TextInput::make('telefone')->tel()->mask('(99) 99999-9999'),
+            ]),
+        ];
     }
 
     /** Duplicidades só são checadas com nome + data de nascimento preenchidos. */

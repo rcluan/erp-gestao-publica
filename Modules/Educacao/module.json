@@ -1,0 +1,11 @@
+{
+    "name": "Educacao",
+    "alias": "educacao",
+    "description": "Gestão escolar da rede municipal: escolas, matrículas, turmas, diário de classe, documentos, transporte e alimentação escolar.",
+    "keywords": ["educacao", "escola", "matricula", "diario", "pnae", "transporte escolar"],
+    "priority": 0,
+    "providers": [
+        "Modules\\Educacao\\Providers\\EducacaoServiceProvider"
+    ],
+    "files": []
+}

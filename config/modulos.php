@@ -24,9 +24,9 @@ return [
     ],
 
     'educacao' => [
-        'nome' => 'Gestão Escolar',
+        'nome' => 'Gestão Escolar (matrículas, diário, transporte e alimentação)',
         'area' => 'Educação',
-        'pacote' => null,
+        'pacote' => 'Educacao',
     ],
 
     'saude' => [

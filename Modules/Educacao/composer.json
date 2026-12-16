@@ -1,0 +1,22 @@
+{
+    "name": "gestao-publica/educacao",
+    "description": "Módulo Gestão Escolar",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Educacao\\": "app/",
+            "Modules\\Educacao\\Database\\Factories\\": "database/factories/",
+            "Modules\\Educacao\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Educacao\\Tests\\": "tests/"
+        }
+    }
+}

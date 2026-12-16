@@ -6,6 +6,7 @@ use App\Actions\CriarOrgao;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Modules\Educacao\Database\Seeders\EducacaoDemoSeeder;
 
 /** Seeder do schema CENTRAL (somente para desenvolvimento/demonstração). */
 class DatabaseSeeder extends Seeder
@@ -24,11 +25,14 @@ class DatabaseSeeder extends Seeder
             app(CriarOrgao::class)(
                 ['id' => 'demo', 'nome' => 'Prefeitura Municipal de Demonstração', 'tipo' => 'prefeitura', 'uf' => 'CE', 'cor_primaria' => '#047857'],
                 "demo.{$base}",
-                ['assistencia-social'],
+                ['assistencia-social', 'educacao'],
                 ['name' => 'Administrador Demo', 'email' => 'admin@demo.local', 'password' => 'password'],
             );
 
-            Tenant::find('demo')->run(fn () => $this->call(DemoOrgaoSeeder::class));
+            Tenant::find('demo')->run(function () {
+                $this->call(DemoOrgaoSeeder::class);
+                $this->call(EducacaoDemoSeeder::class);
+            });
         }
     }
 }
