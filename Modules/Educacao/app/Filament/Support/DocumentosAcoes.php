@@ -30,10 +30,14 @@ final class DocumentosAcoes
         ])->label('Documentos')->icon(Heroicon::OutlinedPrinter)->button()->color('gray');
     }
 
-    public static function fichaAluno(): Action
+    public static function aluno(): ActionGroup
     {
-        return Action::make('ficha')->label('Ficha do aluno')->icon(Heroicon::OutlinedPrinter)->color('gray')
-            ->url(fn (Aluno $record) => self::url('ficha-aluno', $record->id), shouldOpenInNewTab: true);
+        return ActionGroup::make([
+            Action::make('ficha')->label('Ficha do aluno')->icon(Heroicon::OutlinedIdentification)
+                ->url(fn (Aluno $record) => self::url('ficha-aluno', $record->id), shouldOpenInNewTab: true),
+            Action::make('historico')->label('Histórico escolar')->icon(Heroicon::OutlinedAcademicCap)
+                ->url(fn (Aluno $record) => self::url('historico', $record->id), shouldOpenInNewTab: true),
+        ])->label('Documentos')->icon(Heroicon::OutlinedPrinter)->button()->color('gray');
     }
 
     public static function turma(): ActionGroup

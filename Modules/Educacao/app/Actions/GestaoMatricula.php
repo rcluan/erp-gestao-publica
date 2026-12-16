@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Educacao\Models\Aluno;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Matricula;
+use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
 use Modules\Educacao\Support\Edu;
 
@@ -88,6 +89,69 @@ class GestaoMatricula
         $matricula->update(['situacao' => $situacao, 'data_saida' => $data, 'motivo_saida' => $motivo]);
 
         return $matricula;
+    }
+
+    /**
+     * Rematrícula em lote para o ano seguinte, a partir do resultado final:
+     * aprovado → próxima série (pela ordem); reprovado → mesma série; aprovado na última série → concluinte.
+     * Mantém a escola e não enturma (a enturmação é feita depois, por turma).
+     *
+     * @return array{rematriculados: int, concluintes: int, ja_matriculados: int, sem_resultado: int}
+     */
+    public function rematricular(AnoLetivo $origem, AnoLetivo $destino, ?int $escolaId = null): array
+    {
+        if ($destino->ano <= $origem->ano) {
+            throw ValidationException::withMessages(['destino' => 'O ano de destino deve ser posterior ao de origem.']);
+        }
+        if ($destino->situacao === 'encerrado') {
+            throw ValidationException::withMessages(['destino' => "O ano letivo {$destino->ano} está encerrado."]);
+        }
+
+        $r = ['rematriculados' => 0, 'concluintes' => 0, 'ja_matriculados' => 0, 'sem_resultado' => 0];
+        $series = Serie::where('ativo', true)->orderBy('ordem')->get();
+
+        DB::transaction(function () use ($origem, $destino, $escolaId, $series, &$r) {
+            $matriculas = Matricula::with('serie')->where('ano_letivo_id', $origem->id)
+                ->when($escolaId, fn ($q) => $q->where('escola_id', $escolaId))
+                ->whereIn('situacao', ['aprovado', 'reprovado', 'cursando'])->get();
+
+            foreach ($matriculas as $m) {
+                if ($m->situacao === 'cursando') {
+                    $r['sem_resultado']++;
+
+                    continue;
+                }
+                if (Matricula::where('aluno_id', $m->aluno_id)->where('ano_letivo_id', $destino->id)->whereIn('situacao', ['cursando', 'aprovado', 'reprovado'])->exists()) {
+                    $r['ja_matriculados']++;
+
+                    continue;
+                }
+                $serie = $m->situacao === 'reprovado' ? $m->serie : $series->first(fn (Serie $s) => $s->ordem > $m->serie->ordem);
+                if (! $serie) {
+                    $r['concluintes']++;
+
+                    continue;
+                }
+
+                $this->matricular([
+                    'aluno_id' => $m->aluno_id, 'escola_id' => $m->escola_id, 'ano_letivo_id' => $destino->id,
+                    'serie_id' => $serie->id, 'utiliza_transporte' => $m->utiliza_transporte,
+                ]);
+                $r['rematriculados']++;
+            }
+        });
+
+        return $r;
+    }
+
+    /** Encerra o ano letivo (bloqueia lançamentos). Exige que todas as matrículas tenham situação final. */
+    public function encerrarAno(AnoLetivo $ano): void
+    {
+        $cursando = Matricula::where('ano_letivo_id', $ano->id)->where('situacao', 'cursando')->count();
+        if ($cursando) {
+            throw ValidationException::withMessages(['situacao' => "Ainda há {$cursando} matrícula(s) cursando em {$ano->ano}. Feche o resultado final das turmas antes de encerrar."]);
+        }
+        $ano->update(['situacao' => 'encerrado']);
     }
 
     private function validarTurma(Turma $turma, int $escolaId, int $anoId, int $serieId, ?int $ignorarMatricula = null): void

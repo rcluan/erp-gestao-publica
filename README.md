@@ -38,6 +38,18 @@ bin/artisan dev:fresh          # recria banco central + schemas dos órgãos com
 
 > Subdomínios `*.localhost` resolvem para 127.0.0.1 nos navegadores modernos.
 
+Usuários do demo para o módulo de Educação (senha `password`):
+
+| Usuário | Perfil | O que vê |
+|---|---|---|
+| `educacao@demo.local` | Gestora da educação | Toda a rede: cadastros, matrículas, relatórios, indicadores |
+| `secretaria@demo.local` | Secretaria escolar | Só a EMEF central: matrículas, turmas, diário, refeições e consumo |
+| `professora@demo.local` | Professora | Diário (regente do 4º ano A, Matemática no 9º ano A) |
+| `nutricionista@demo.local` | Nutricionista (RT do PNAE) | Cardápios, estoque, compras, agricultura familiar |
+| `transporte@demo.local` | Gestor do transporte | Veículos, condutores, rotas |
+
+Documentos oficiais em PDF trazem um código conferível sem login em `http://demo.localhost:8000/verificar`.
+
 ### Wrappers
 
 - `bin/artisan …` roda o artisan no container `app`.
@@ -95,4 +107,5 @@ O plano completo está em `docs/plano.md`. Resumo:
 
 0. **Fundação** ✅: tenancy, painéis, núcleo (usuários, perfis, unidades, auditoria), cadastro único de pessoas e famílias, exportação de dados por órgão.
 1. **Assistência Social (SUAS)**: famílias, Prontuário SUAS, atendimentos, encaminhamentos, benefícios eventuais, RMA.
-2. Educação (Educacenso) · 3. Saúde (e-SUS/RNDS) · 4. Protocolo, Compras/PNCP, Almoxarifado, Patrimônio, Frota, Transparência · 5. Contabilidade SIAFIC, Folha/eSocial, Tributos.
+2. **Educação** ✅: escolas, anos letivos, turmas, alunos e matrículas (transferência, rematrícula, encerramento do ano); diário de classe (frequência, notas, pareceres, resultado final); documentos com verificação (declaração, boletim, ficha, histórico); relatórios e indicadores (inclui Bolsa Família); transporte escolar; alimentação escolar (PNAE). Falta: exportação do Educacenso.
+3. Saúde (e-SUS/RNDS) · 4. Protocolo, Compras/PNCP, Almoxarifado, Patrimônio, Frota, Transparência · 5. Contabilidade SIAFIC, Folha/eSocial, Tributos.

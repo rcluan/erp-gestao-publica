@@ -5,6 +5,7 @@ namespace Modules\Educacao\Filament\Widgets;
 use App\Support\Modulos\Modulos;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Modules\Educacao\Actions\TransporteEscolar;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Matricula;
@@ -45,6 +46,7 @@ class IndicadoresEducacao extends StatsOverviewWidget
         $infrequentes = (clone $matriculas)->whereIn('id', Rendimento::idsInfrequentes($ano))->count();
         $bolsa = (clone $matriculas)->whereHas('aluno', fn ($query) => $query->where('beneficiario_bolsa_familia', true))->count();
         $transporte = (clone $matriculas)->where('utiliza_transporte', true)->count();
+        $semRota = app(TransporteEscolar::class)->semRota($ano, Matricula::visiveisPara($user))->count();
         $escolas = Escola::visiveisPara($user)->where('ativo', true)->count();
 
         $ocupacao = $vagas ? round(($ativas - $semTurma) * 100 / $vagas) : null;
@@ -60,7 +62,8 @@ class IndicadoresEducacao extends StatsOverviewWidget
             Stat::make('Abaixo da frequência mínima', $infrequentes)
                 ->description('mínimo de '.number_format((float) $ano->frequencia_minima, 0).'% no ano')->color($infrequentes ? 'danger' : 'success'),
             Stat::make('Bolsa Família', $bolsa)->description('estudantes beneficiários'),
-            Stat::make('Transporte escolar', $transporte)->description('alunos que utilizam'),
+            Stat::make('Transporte escolar', $transporte)
+                ->description($semRota ? "{$semRota} sem rota definida" : 'todos com rota definida')->color($semRota ? 'warning' : 'success'),
         ];
     }
 }

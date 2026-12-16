@@ -6,13 +6,19 @@ use App\Models\DocumentoEmitido;
 use App\Models\User;
 use App\Support\Documentos\EmissorDocumentos;
 use Illuminate\Support\Carbon;
+use Modules\Educacao\Actions\AlimentacaoEscolar;
+use Modules\Educacao\Actions\TransporteEscolar;
 use Modules\Educacao\Models\Aluno;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Aula;
+use Modules\Educacao\Models\Cardapio;
 use Modules\Educacao\Models\Componente;
 use Modules\Educacao\Models\Escola;
+use Modules\Educacao\Models\EstoqueMovimento;
 use Modules\Educacao\Models\Frequencia;
 use Modules\Educacao\Models\Matricula;
+use Modules\Educacao\Models\Refeicao;
+use Modules\Educacao\Models\Rota;
 use Modules\Educacao\Models\Turma;
 use Modules\Educacao\Services\Rendimento;
 use Modules\Educacao\Support\Edu;
@@ -64,6 +70,37 @@ class DocumentosEscolares
             'cabecalho' => $atual ? $this->cabecalhoEscola($atual->escola) : ['Secretaria de Educação'],
             'resumo' => ['Aluno(a)' => DocumentoEmitido::mascararNome($aluno->nome())],
             'arquivo' => 'ficha-aluno-'.$aluno->id,
+        ]);
+    }
+
+    /** Histórico escolar do aluno na rede: médias finais por componente e resultado de cada ano. */
+    public function historico(Aluno $aluno): Response
+    {
+        $aluno->load('pessoa');
+        $matriculas = $aluno->matriculas()->with(['escola', 'serie', 'anoLetivo.periodos', 'serie.componentes'])
+            ->whereIn('situacao', ['aprovado', 'reprovado', 'cursando'])->get()
+            ->sortBy(fn (Matricula $m) => $m->anoLetivo->ano)->values();
+
+        $anos = $matriculas->map(function (Matricula $m) {
+            $r = Rendimento::de($m);
+
+            return [
+                'm' => $m,
+                'medias' => $r->boletim()->mapWithKeys(fn ($l) => [$l['componente'] => $l['media']]),
+                'frequencia' => $r->frequencia()['percentual'],
+            ];
+        });
+        $componentes = $anos->flatMap(fn ($a) => $a['m']->serie->avaliacao_conceitual ? [] : $a['medias']->keys())->unique()->sort()->values();
+        $atual = $matriculas->last();
+
+        return $this->emissor->pdf('educacao::documentos.historico', [
+            'aluno' => $aluno, 'anos' => $anos, 'componentes' => $componentes,
+        ], 'Histórico escolar', [
+            'modulo' => 'educacao', 'tipo' => 'historico', 'referencia' => $aluno, 'registrar' => true,
+            'cabecalho' => $atual ? $this->cabecalhoEscola($atual->escola) : ['Secretaria de Educação'],
+            'resumo' => ['Aluno(a)' => DocumentoEmitido::mascararNome($aluno->nome()), 'Anos registrados' => $matriculas->map(fn ($m) => $m->anoLetivo->ano)->implode(', ')],
+
+            'arquivo' => 'historico-escolar-'.$aluno->id,
         ]);
     }
 
@@ -185,6 +222,140 @@ class DocumentosEscolares
         $texto = $data->translatedFormat('F \d\e Y');
 
         return mb_strtoupper(mb_substr($texto, 0, 1)).mb_substr($texto, 1);
+    }
+
+    public function listaRota(Rota $rota): Response
+    {
+        $rota->load(['veiculo', 'motorista', 'escolas', 'anoLetivo']);
+        $alunos = $rota->alunosAtivos()->with(['matricula.aluno.pessoa', 'matricula.aluno.responsavel', 'matricula.escola', 'matricula.turma'])->get()
+            ->sortBy(fn ($a) => [mb_strtolower((string) $a->ponto_embarque), mb_strtolower($a->matricula->aluno->nome())])->values();
+
+        return $this->emissor->pdf('educacao::documentos.lista-rota', ['rota' => $rota, 'alunos' => $alunos],
+            "Rota {$rota->codigo} — {$rota->nome}", [
+                'cabecalho' => ['Transporte escolar', 'Ano letivo '.$rota->anoLetivo->ano.' · Turno '.mb_strtolower(Edu::TURNOS[$rota->turno] ?? $rota->turno)],
+                'arquivo' => 'rota-'.$rota->codigo,
+            ]);
+    }
+
+    /** Rotas, ocupação, quilometragem, pendências e alunos sem rota no ano letivo corrente. */
+    public function transporte(User $user): Response
+    {
+        $ano = AnoLetivo::corrente();
+        $rotas = Rota::with(['veiculo', 'motorista', 'escolas'])->withCount('alunosAtivos')
+            ->where('ano_letivo_id', $ano?->id)->where('ativo', true)->orderBy('codigo')->get();
+
+        $transportados = Matricula::where('ano_letivo_id', $ano?->id)->where('situacao', 'cursando')->whereHas('rotas')
+            ->with(['aluno.pessoa.endereco', 'aluno.pessoa.familia.endereco'])->get();
+        $residenciaRural = $transportados->filter(fn (Matricula $m) => ($m->aluno->pessoa->endereco ?? $m->aluno->pessoa->familia?->endereco)?->zona === 'rural')->count();
+
+        $semRota = $ano ? app(TransporteEscolar::class)->semRota($ano, Matricula::visiveisPara($user))
+            ->with(['aluno.pessoa', 'escola', 'turma'])->get()->sortBy(fn (Matricula $m) => mb_strtolower($m->aluno->nome()))->values() : collect();
+
+        return $this->emissor->pdf('educacao::documentos.transporte', [
+            'rotas' => $rotas, 'transportados' => $transportados->count(), 'residenciaRural' => $residenciaRural,
+            'semRota' => $semRota, 'pendencias' => $ano ? app(TransporteEscolar::class)->pendencias($ano) : collect(),
+        ], 'Relatório do transporte escolar', [
+            'cabecalho' => ['Rede municipal de ensino', 'Ano letivo '.($ano?->ano ?? '—')],
+            'paisagem' => true,
+            'arquivo' => 'transporte-escolar',
+        ]);
+    }
+
+    public function cardapio(Cardapio $cardapio): Response
+    {
+        $cardapio->load(['itens', 'nutricionista']);
+        $refeicoes = collect(Edu::REFEICOES)->only($cardapio->itens->pluck('refeicao')->unique())->all();
+
+        return $this->emissor->pdf('educacao::documentos.cardapio', [
+            'cardapio' => $cardapio, 'refeicoes' => $refeicoes,
+            'grade' => $cardapio->itens->groupBy(fn ($i) => $i->refeicao.'|'.$i->dia_semana),
+        ], 'Cardápio da alimentação escolar', [
+            'cabecalho' => ['Programa Nacional de Alimentação Escolar (PNAE)', $cardapio->nome],
+            'paisagem' => true,
+            'arquivo' => 'cardapio-'.$cardapio->id,
+        ]);
+    }
+
+    public function estoque(?int $escolaId): Response
+    {
+        $escola = $escolaId ? Escola::find($escolaId) : null;
+
+        return $this->emissor->pdf('educacao::documentos.estoque', [
+            'saldos' => app(AlimentacaoEscolar::class)->saldos($escolaId),
+        ], 'Posição de estoque de gêneros alimentícios', [
+            'cabecalho' => [$escola?->nome ?? 'Almoxarifado central da Secretaria de Educação', 'Posição em '.now()->format('d/m/Y H:i')],
+            'arquivo' => 'estoque-'.($escolaId ?? 'central'),
+        ]);
+    }
+
+    /** Compras com recurso do PNAE no ano: total, agricultura familiar e meta legal. */
+    public function agriculturaFamiliar(AnoLetivo $ano): Response
+    {
+        $compras = EstoqueMovimento::with(['fornecedor', 'genero'])
+            ->where('tipo', 'entrada')->where('fonte', 'pnae')->whereYear('data', $ano->ano)
+            ->get()->groupBy(fn (EstoqueMovimento $m) => $m->fornecedor_id ?? 0)
+            ->map(fn ($itens) => [
+                'fornecedor' => $itens->first()->fornecedor,
+                'valor' => (float) $itens->sum('valor_total'),
+                'entregas' => $itens->count(),
+            ])->sortByDesc('valor')->values();
+
+        return $this->emissor->pdf('educacao::documentos.agricultura-familiar', [
+            'indicador' => app(AlimentacaoEscolar::class)->agriculturaFamiliar($ano), 'compras' => $compras, 'ano' => $ano,
+        ], 'PNAE — aquisições da agricultura familiar', [
+            'cabecalho' => ['Secretaria de Educação · Alimentação escolar', 'Exercício '.$ano->ano],
+            'arquivo' => 'pnae-agricultura-familiar-'.$ano->ano,
+        ]);
+    }
+
+    /** Refeições servidas no mês por escola, com média diária e atendimento per capita. */
+    public function refeicoes(User $user, ?Escola $escola, string $mes): Response
+    {
+        $inicio = Carbon::parse("{$mes}-01")->startOfMonth();
+        $fim = $inicio->copy()->endOfMonth();
+        $escolas = Escola::visiveisPara($user)->where('ativo', true)->when($escola, fn ($q) => $q->whereKey($escola->id))->orderBy('nome')->get();
+
+        $registros = Refeicao::whereIn('escola_id', $escolas->pluck('id'))->whereBetween('data', [$inicio->toDateString(), $fim->toDateString()])->get();
+        $ano = AnoLetivo::corrente();
+        $alunos = Matricula::where('ano_letivo_id', $ano?->id)->where('situacao', 'cursando')->whereIn('escola_id', $escolas->pluck('id'))
+            ->selectRaw('escola_id, count(*) as total')->groupBy('escola_id')->pluck('total', 'escola_id');
+
+        $linhas = $escolas->map(function (Escola $e) use ($registros, $alunos) {
+            $daEscola = $registros->where('escola_id', $e->id);
+            $dias = $daEscola->pluck('data')->map->format('Y-m-d')->unique()->count();
+
+            return [
+                'escola' => $e,
+                'porRefeicao' => $daEscola->groupBy('refeicao')->map->sum('quantidade'),
+                'total' => (int) $daEscola->sum('quantidade'),
+                'dias' => $dias,
+                'alunos' => (int) ($alunos[$e->id] ?? 0),
+            ];
+        });
+
+        return $this->emissor->pdf('educacao::documentos.refeicoes', [
+            'linhas' => $linhas, 'refeicoes' => collect(Edu::REFEICOES)->only($registros->pluck('refeicao')->unique())->all(),
+        ], 'Refeições servidas', [
+            'cabecalho' => [$escola?->nome ?? 'Rede municipal de ensino', 'Referência: '.$this->mes($inicio)],
+            'paisagem' => true,
+            'arquivo' => "refeicoes-{$mes}",
+        ]);
+    }
+
+    /** Alunos com restrição alimentar ou necessidade especial (para cardápios adaptados). */
+    public function restricoesAlimentares(User $user, ?Escola $escola): Response
+    {
+        $matriculas = Matricula::visiveisPara($user)->with(['aluno.pessoa', 'escola', 'turma'])
+            ->where('situacao', 'cursando')->where('ano_letivo_id', AnoLetivo::corrente()?->id)
+            ->when($escola, fn ($q) => $q->where('escola_id', $escola->id))
+            ->whereHas('aluno', fn ($q) => $q->whereNotNull('restricoes_alimentares')->where('restricoes_alimentares', '!=', ''))
+            ->get()->sortBy([fn ($a, $b) => strcmp($a->escola->nome, $b->escola->nome), fn ($a, $b) => strcmp($a->aluno->nome(), $b->aluno->nome())])->values();
+
+        return $this->emissor->pdf('educacao::documentos.restricoes', ['matriculas' => $matriculas],
+            'Alunos com restrições alimentares', [
+                'cabecalho' => [$escola?->nome ?? 'Rede municipal de ensino', 'Uso restrito: alimentação escolar e direção da escola'],
+                'arquivo' => 'restricoes-alimentares',
+            ]);
     }
 
     /** @return array<int, string> */

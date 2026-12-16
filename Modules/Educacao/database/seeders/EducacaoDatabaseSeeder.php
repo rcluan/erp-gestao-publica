@@ -21,7 +21,8 @@ class EducacaoDatabaseSeeder extends Seeder
         'edu.diario.todas' => 'Educação: lançar/consultar diário de qualquer turma',
         'edu.relatorios.visualizar' => 'Educação: relatórios e documentos',
         'edu.transporte.gerenciar' => 'Educação: transporte escolar',
-        'edu.alimentacao.gerenciar' => 'Educação: alimentação escolar',
+        'edu.alimentacao.gerenciar' => 'Educação: alimentação escolar (cardápios, compras, estoque da rede)',
+        'edu.alimentacao.registrar' => 'Educação: registrar refeições servidas e consumo de gêneros na escola',
     ];
 
     public function run(): void
@@ -39,10 +40,12 @@ class EducacaoDatabaseSeeder extends Seeder
         // Secretaria escolar (somente as escolas das suas unidades)
         Role::findOrCreate('secretaria_escolar', 'web')->syncPermissions([
             'edu.turmas.gerenciar', 'edu.matriculas.gerenciar', 'edu.alunos.visualizar', 'edu.diario.todas',
-            'edu.relatorios.visualizar', 'pessoas.visualizar', 'pessoas.gerenciar',
+            'edu.relatorios.visualizar', 'edu.alimentacao.registrar', 'pessoas.visualizar', 'pessoas.gerenciar',
         ]);
         Role::findOrCreate('professor', 'web')->syncPermissions(['edu.diario.lancar', 'edu.alunos.visualizar']);
-        Role::findOrCreate('nutricionista', 'web')->syncPermissions(['edu.alimentacao.gerenciar', 'edu.alunos.visualizar']);
+        // Nutricionista (RT do PNAE) e gestor do transporte atuam em toda a rede
+        Role::findOrCreate('nutricionista', 'web')->syncPermissions(['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar', 'edu.alunos.visualizar', 'edu.rede.todas']);
+        Role::findOrCreate('gestor_transporte', 'web')->syncPermissions(['edu.transporte.gerenciar', 'edu.alunos.visualizar', 'edu.rede.todas']);
 
         $this->estruturaCurricular();
     }

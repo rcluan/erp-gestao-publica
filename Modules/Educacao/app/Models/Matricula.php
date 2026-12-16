@@ -82,6 +82,11 @@ class Matricula extends Model implements Auditable
         return $this->hasMany(Frequencia::class);
     }
 
+    public function rotas(): HasMany
+    {
+        return $this->hasMany(RotaAluno::class);
+    }
+
     public function notas(): HasMany
     {
         return $this->hasMany(Nota::class);

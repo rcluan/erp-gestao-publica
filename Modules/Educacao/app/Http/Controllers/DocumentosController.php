@@ -6,9 +6,13 @@ use App\Models\User;
 use App\Support\Modulos\Modulos;
 use Illuminate\Http\Request;
 use Modules\Educacao\Documentos\DocumentosEscolares;
+use Modules\Educacao\Filament\Support\Locais;
 use Modules\Educacao\Models\Aluno;
+use Modules\Educacao\Models\AnoLetivo;
+use Modules\Educacao\Models\Cardapio;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Matricula;
+use Modules\Educacao\Models\Rota;
 use Modules\Educacao\Models\Turma;
 
 /** Emissão dos PDFs do módulo com checagem de licença, permissão e escopo de escola. */
@@ -26,6 +30,9 @@ class DocumentosController
             'boletim' => $this->docs->boletim($this->matricula($user, $id, ['edu.matriculas.gerenciar', 'edu.alunos.visualizar'])),
             'ficha-aluno' => $this->docs->fichaAluno($this->aluno($user, $id)),
             'lista-turma' => $this->docs->listaTurma($this->turma($user, $id)),
+            'cardapio' => $this->docs->cardapio($this->cardapio($user, $id)),
+            'historico' => $this->docs->historico($this->aluno($user, $id)),
+            'lista-rota' => $this->docs->listaRota($this->rota($user, $id)),
             'mapa-frequencia' => $this->docs->mapaFrequencia($this->turma($user, $id), $this->mes($request), $request->integer('componente') ?: null),
             default => abort(404),
         };
@@ -35,15 +42,32 @@ class DocumentosController
     {
         abort_unless(Modulos::habilitado('educacao'), 403, 'Módulo não contratado.');
         $user = $request->user();
-        abort_unless($user->can('edu.relatorios.visualizar'), 403);
+
+        $permissoes = match ($tipo) {
+            'bolsa-familia', 'quantitativo' => ['edu.relatorios.visualizar'],
+            'transporte' => ['edu.transporte.gerenciar', 'edu.relatorios.visualizar'],
+            'agricultura-familiar' => ['edu.alimentacao.gerenciar'],
+            'estoque', 'refeicoes', 'restricoes-alimentares' => ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar'],
+            default => abort(404),
+        };
+        abort_unless($user->canAny($permissoes), 403);
 
         $escola = $request->integer('escola') ? Escola::visiveisPara($user)->findOrFail($request->integer('escola')) : null;
 
         return match ($tipo) {
             'bolsa-familia' => $this->docs->frequenciaBolsaFamilia($user, $escola, $this->mes($request)),
             'quantitativo' => $this->docs->quantitativo($user, $escola),
-            default => abort(404),
+            'transporte' => $this->docs->transporte($user),
+            'agricultura-familiar' => $this->docs->agriculturaFamiliar($this->ano($request)),
+            'estoque' => $this->docs->estoque(Locais::validar($request->query('local', Locais::CENTRAL))),
+            'refeicoes' => $this->docs->refeicoes($user, $escola, $this->mes($request)),
+            'restricoes-alimentares' => $this->docs->restricoesAlimentares($user, $escola),
         };
+    }
+
+    private function ano(Request $request): AnoLetivo
+    {
+        return $request->integer('ano') ? AnoLetivo::findOrFail($request->integer('ano')) : (AnoLetivo::corrente() ?? abort(404, 'Nenhum ano letivo.'));
     }
 
     private function matricula(User $user, int $id, array $permissoes): Matricula
@@ -73,6 +97,20 @@ class DocumentosController
         abort_unless($permitida, 403);
 
         return Turma::findOrFail($id);
+    }
+
+    private function cardapio(User $user, int $id): Cardapio
+    {
+        abort_unless($user->canAny(['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']), 403);
+
+        return Cardapio::findOrFail($id);
+    }
+
+    private function rota(User $user, int $id): Rota
+    {
+        abort_unless($user->canAny(['edu.transporte.gerenciar', 'edu.relatorios.visualizar']), 403);
+
+        return Rota::findOrFail($id);
     }
 
     private function mes(Request $request): string

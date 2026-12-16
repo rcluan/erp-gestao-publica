@@ -54,12 +54,20 @@ class AnoLetivoResource extends Resource
                     ->default(now()->year + (now()->month >= 10 ? 1 : 0))->unique(ignoreRecord: true),
                 DatePicker::make('inicio')->label('Início')->required(),
                 DatePicker::make('fim')->required()->after('inicio'),
-                Select::make('situacao')->label('Situação')->options(Edu::SITUACOES_ANO)->default('aberto')->required(),
+                Select::make('situacao')->label('Situação')->default('aberto')->required()
+                    ->options(fn (?AnoLetivo $record) => $record?->situacao === 'encerrado' ? Edu::SITUACOES_ANO : collect(Edu::SITUACOES_ANO)->except('encerrado')->all())
+                    ->disabled(fn (?AnoLetivo $record) => $record?->situacao === 'encerrado')
+                    ->helperText('Para encerrar, use a ação "Encerrar ano letivo".'),
                 Select::make('tipo_periodo')->label('Divisão do ano')->options(Edu::TIPOS_PERIODO)->default('bimestral')->required()
                     ->disabledOn('edit')->helperText(fn (string $operation) => $operation === 'create' ? 'Os períodos são gerados automaticamente; ajuste as datas depois.' : null),
                 TextInput::make('media_aprovacao')->label('Média para aprovação')->numeric()->minValue(0)->maxValue(10)->default(6)->required(),
                 TextInput::make('frequencia_minima')->label('Frequência mínima (%)')->numeric()->minValue(0)->maxValue(100)->default(75)->required(),
                 TextInput::make('dias_letivos')->label('Dias letivos')->numeric()->default(200)->required(),
+            ]),
+            Section::make('Alimentação escolar (PNAE)')->columns(4)->columnSpanFull()->collapsible()->schema([
+                TextInput::make('pnae_valor_repassado')->label('Valor repassado pelo FNDE no exercício (R$)')->numeric()->minValue(0)->columnSpan(2),
+                TextInput::make('pnae_meta_agricultura_familiar')->label('Mínimo para agricultura familiar (%)')->numeric()->minValue(0)->maxValue(100)->default(45)->required()
+                    ->helperText('45% desde 2026 (Lei 15.226/2025).'),
             ]),
         ]);
     }

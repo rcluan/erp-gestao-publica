@@ -14,13 +14,14 @@ class AnoLetivo extends Model implements Auditable
 
     protected $table = 'edu_anos_letivos';
 
-    protected $fillable = ['ano', 'inicio', 'fim', 'tipo_periodo', 'media_aprovacao', 'frequencia_minima', 'dias_letivos', 'situacao'];
+    protected $fillable = ['ano', 'inicio', 'fim', 'tipo_periodo', 'media_aprovacao', 'frequencia_minima', 'dias_letivos', 'situacao', 'pnae_valor_repassado', 'pnae_meta_agricultura_familiar'];
 
-    protected $attributes = ['tipo_periodo' => 'bimestral', 'situacao' => 'aberto', 'media_aprovacao' => 6, 'frequencia_minima' => 75, 'dias_letivos' => 200];
+    protected $attributes = ['tipo_periodo' => 'bimestral', 'situacao' => 'aberto', 'media_aprovacao' => 6, 'frequencia_minima' => 75, 'dias_letivos' => 200, 'pnae_meta_agricultura_familiar' => 45];
 
     protected $casts = [
         'inicio' => 'date', 'fim' => 'date',
         'media_aprovacao' => 'decimal:2', 'frequencia_minima' => 'decimal:2',
+        'pnae_valor_repassado' => 'decimal:2', 'pnae_meta_agricultura_familiar' => 'decimal:2',
     ];
 
     public function periodos(): HasMany

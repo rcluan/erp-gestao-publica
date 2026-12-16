@@ -57,5 +57,37 @@ final class Edu
         };
     }
 
+    /** Tipos de veículo (categorias do Educacenso). */
+    public const TIPOS_VEICULO = [
+        'onibus' => 'Ônibus', 'microonibus' => 'Micro-ônibus', 'van' => 'Van / Kombi',
+        'bicicleta' => 'Bicicleta', 'tracao_animal' => 'Tração animal', 'outro_rodoviario' => 'Outro rodoviário',
+        'embarcacao' => 'Embarcação', 'outro' => 'Outro',
+    ];
+
+    public const PROPRIEDADES_VEICULO = ['proprio' => 'Próprio (frota municipal)', 'terceirizado' => 'Terceirizado / contratado'];
+
+    public const PODER_PUBLICO = ['municipal' => 'Municipal', 'estadual' => 'Estadual'];
+
+    public const REFEICOES = [
+        'desjejum' => 'Desjejum', 'lanche_manha' => 'Lanche da manhã', 'almoco' => 'Almoço',
+        'lanche_tarde' => 'Lanche da tarde', 'jantar' => 'Jantar',
+    ];
+
+    public const DIAS_SEMANA = [1 => 'Segunda', 2 => 'Terça', 3 => 'Quarta', 4 => 'Quinta', 5 => 'Sexta'];
+
+    public const UNIDADES_GENERO = ['kg' => 'kg', 'l' => 'litro', 'un' => 'unidade', 'pct' => 'pacote', 'cx' => 'caixa', 'dz' => 'dúzia', 'lata' => 'lata'];
+
+    public const CATEGORIAS_GENERO = [
+        'hortifruti' => 'Hortifrúti', 'cereais' => 'Cereais e grãos', 'proteinas' => 'Carnes, ovos e proteínas',
+        'laticinios' => 'Leite e derivados', 'panificacao' => 'Panificação', 'outros' => 'Outros',
+    ];
+
+    public const FONTES_RECURSO = ['pnae' => 'PNAE (FNDE)', 'proprio' => 'Recurso próprio', 'outro' => 'Outra fonte / doação'];
+
+    public const TIPOS_MOVIMENTO = [
+        'entrada' => 'Entrada (compra/recebimento)', 'consumo' => 'Consumo', 'perda' => 'Perda / vencimento',
+        'transferencia' => 'Transferência', 'ajuste' => 'Ajuste de inventário',
+    ];
+
     public const ZONAS = ['urbana' => 'Urbana', 'rural' => 'Rural'];
 }

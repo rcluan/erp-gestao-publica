@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Modules\Educacao\Filament\Support\Locais;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Turma;
@@ -33,23 +34,39 @@ class Relatorios extends Page
 
     protected static ?int $navigationSort = 50;
 
+    /** tipo => [rótulo, grupo, permissões (qualquer uma)] */
     public const TIPOS = [
-        'quantitativo' => 'Quantitativo de matrículas e vagas (por escola/turma)',
-        'lista-turma' => 'Relação de alunos da turma',
-        'mapa-frequencia' => 'Mapa de frequência mensal da turma',
-        'bolsa-familia' => 'Frequência dos beneficiários do Bolsa Família',
+        'quantitativo' => ['Quantitativo de matrículas e vagas (por escola/turma)', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
+        'lista-turma' => ['Relação de alunos da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
+        'mapa-frequencia' => ['Mapa de frequência mensal da turma', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
+        'bolsa-familia' => ['Frequência dos beneficiários do Bolsa Família', 'Matrículas e frequência', ['edu.relatorios.visualizar']],
+        'transporte' => ['Transporte escolar: rotas, ocupação e pendências', 'Transporte escolar', ['edu.transporte.gerenciar', 'edu.relatorios.visualizar']],
+        'refeicoes' => ['Refeições servidas no mês', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
+        'estoque' => ['Posição de estoque de gêneros', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
+        'restricoes-alimentares' => ['Alunos com restrições alimentares', 'Alimentação escolar', ['edu.alimentacao.gerenciar', 'edu.alimentacao.registrar']],
+        'agricultura-familiar' => ['PNAE: aquisições da agricultura familiar', 'Alimentação escolar', ['edu.alimentacao.gerenciar']],
     ];
+
+    /** @return array<string, array<string, string>> opções agrupadas permitidas ao usuário */
+    public static function tiposPermitidos(): array
+    {
+        $user = auth()->user();
+
+        return collect(self::TIPOS)->filter(fn ($t) => $user?->canAny($t[2]))
+            ->groupBy(fn ($t) => $t[1], preserveKeys: true)
+            ->map(fn ($g) => $g->map(fn ($t) => $t[0])->all())->all();
+    }
 
     public ?array $data = [];
 
     public static function canAccess(): bool
     {
-        return Modulos::habilitado('educacao') && (auth()->user()?->can('edu.relatorios.visualizar') ?? false);
+        return Modulos::habilitado('educacao') && self::tiposPermitidos() !== [];
     }
 
     public function mount(): void
     {
-        $this->form->fill(['tipo' => 'quantitativo', 'mes' => now()->format('Y-m')]);
+        $this->form->fill(['tipo' => collect(self::tiposPermitidos())->flatMap(fn ($g) => array_keys($g))->first(), 'mes' => now()->format('Y-m'), 'local' => Locais::podeCentral() ? Locais::CENTRAL : null]);
     }
 
     private function precisa(string $campo): bool
@@ -58,7 +75,10 @@ class Relatorios extends Page
 
         return match ($campo) {
             'turma' => in_array($tipo, ['lista-turma', 'mapa-frequencia'], true),
-            'mes' => in_array($tipo, ['mapa-frequencia', 'bolsa-familia'], true),
+            'mes' => in_array($tipo, ['mapa-frequencia', 'bolsa-familia', 'refeicoes'], true),
+            'local' => $tipo === 'estoque',
+            'escola' => in_array($tipo, ['quantitativo', 'lista-turma', 'mapa-frequencia', 'bolsa-familia', 'refeicoes', 'restricoes-alimentares'], true),
+            'ano' => $tipo === 'agricultura-familiar',
             'componente' => $tipo === 'mapa-frequencia',
             default => false,
         };
@@ -68,8 +88,9 @@ class Relatorios extends Page
     {
         return $schema->statePath('data')->components([
             Section::make()->columns(2)->schema([
-                Select::make('tipo')->label('Relatório')->options(self::TIPOS)->required()->live()->columnSpanFull(),
-                Select::make('escola')->label('Escola')->placeholder('Toda a rede visível')->live()->searchable()
+                Select::make('tipo')->label('Relatório')->options(fn () => self::tiposPermitidos())->required()->live()->columnSpanFull()
+                    ->in(fn () => collect(self::tiposPermitidos())->flatMap(fn ($g) => array_keys($g))->all()),
+                Select::make('escola')->label('Escola')->placeholder('Toda a rede visível')->live()->searchable()->visible(fn () => $this->precisa('escola'))
                     ->options(fn () => Escola::visiveisPara(auth()->user())->where('ativo', true)->orderBy('nome')->pluck('nome', 'id'))
                     ->afterStateUpdated(fn () => $this->data['turma'] = null),
                 Select::make('turma')->label('Turma')->required(fn () => $this->precisa('turma'))->visible(fn () => $this->precisa('turma'))->live()->searchable()
@@ -79,6 +100,10 @@ class Relatorios extends Page
                         ->orderBy('nome')->get()->mapWithKeys(fn (Turma $t) => [$t->id => "{$t->nome} — {$t->escola->nome}"])),
                 TextInput::make('mes')->label('Mês de referência')->type('month')
                     ->required(fn () => $this->precisa('mes'))->visible(fn () => $this->precisa('mes')),
+                Select::make('local')->label('Local do estoque')->options(fn () => Locais::opcoes())
+                    ->required(fn () => $this->precisa('local'))->visible(fn () => $this->precisa('local')),
+                Select::make('ano')->label('Exercício (ano letivo)')->options(fn () => AnoLetivo::orderByDesc('ano')->pluck('ano', 'id'))
+                    ->default(fn () => AnoLetivo::corrente()?->id)->visible(fn () => $this->precisa('ano')),
                 Select::make('componente')->label('Componente')->placeholder('Todos')->visible(fn () => $this->precisa('componente') && filled($this->data['turma'] ?? null))
                     ->options(fn () => ($t = Turma::find($this->data['turma'] ?? 0)) ? $t->serie->componentes()->orderBy('nome')->pluck('nome', 'edu_componentes.id') : []),
             ]),
@@ -103,7 +128,10 @@ class Relatorios extends Page
         return match ($d['tipo']) {
             'lista-turma' => route('educacao.documento', ['tipo' => 'lista-turma', 'id' => $d['turma']]),
             'mapa-frequencia' => route('educacao.documento', array_filter(['tipo' => 'mapa-frequencia', 'id' => $d['turma'], 'mes' => $d['mes'], 'componente' => $d['componente'] ?? null])),
-            default => route('educacao.relatorio', array_filter(['tipo' => $d['tipo'], 'escola' => $d['escola'] ?? null, 'mes' => $d['mes'] ?? null])),
+            'estoque' => route('educacao.relatorio', ['tipo' => 'estoque', 'local' => $d['local']]),
+            'agricultura-familiar' => route('educacao.relatorio', array_filter(['tipo' => 'agricultura-familiar', 'ano' => $d['ano'] ?? null])),
+            'transporte' => route('educacao.relatorio', ['tipo' => 'transporte']),
+            default => route('educacao.relatorio', array_filter(['tipo' => $d['tipo'], 'escola' => $d['escola'] ?? null, 'mes' => in_array($d['tipo'], ['bolsa-familia', 'refeicoes'], true) ? ($d['mes'] ?? null) : null])),
         };
     }
 }

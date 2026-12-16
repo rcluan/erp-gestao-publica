@@ -20,6 +20,7 @@
         </include>
     </source>
     <php>
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" force="true" value="testing"/>
         <server name="APP_ENV" force="true" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

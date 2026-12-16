@@ -13,6 +13,6 @@ class ViewAluno extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [DocumentosAcoes::fichaAluno(), EditAction::make()];
+        return [DocumentosAcoes::aluno(), EditAction::make()];
     }
 }

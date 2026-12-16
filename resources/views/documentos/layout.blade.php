@@ -22,7 +22,8 @@
     table.dados th { background: #eee; font-weight: bold; }
     table.compacta th, table.compacta td { padding: 1.5pt 2pt; font-size: 8pt; }
     .c { text-align: center !important; }
-    .r { text-align: right !important; }
+    .r { text-align: right !important; white-space: nowrap; }
+    .nw { white-space: nowrap; }
     .alerta { color: #b91c1c; font-weight: bold; }
     .muted { color: #666; }
     .texto { text-align: justify; line-height: 1.7; font-size: 11pt; }

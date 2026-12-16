@@ -10,6 +10,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends postgresql-client zip \
     && rm -rf /var/lib/apt/lists/*
 
+COPY docker/php/app.ini $PHP_INI_DIR/conf.d/zz-app.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ARG UID=1000
