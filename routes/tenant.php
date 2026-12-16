@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\VerificarDocumentoController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -16,4 +17,8 @@ Route::middleware([
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
     Route::redirect('/', '/app');
+
+    // Verificação pública de documentos emitidos (sem login)
+    Route::get('/verificar/{codigo?}', VerificarDocumentoController::class)
+        ->middleware('throttle:30,1')->name('documentos.verificar');
 });

@@ -4,6 +4,7 @@ namespace Modules\Educacao\Filament\Resources\Matriculas\Pages;
 
 use Filament\Resources\Pages\ViewRecord;
 use Modules\Educacao\Filament\Resources\Matriculas\MatriculaResource;
+use Modules\Educacao\Filament\Support\DocumentosAcoes;
 use Modules\Educacao\Filament\Support\MatriculaCampos;
 
 class ViewMatricula extends ViewRecord
@@ -12,6 +13,6 @@ class ViewMatricula extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return MatriculaCampos::acoes();
+        return [DocumentosAcoes::matricula(), ...MatriculaCampos::acoes()];
     }
 }

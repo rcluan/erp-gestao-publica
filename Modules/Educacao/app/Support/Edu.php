@@ -42,5 +42,20 @@ final class Edu
         'ciencias_humanas' => 'Ciências Humanas', 'ensino_religioso' => 'Ensino Religioso',
     ];
 
+    /**
+     * Frequência escolar mínima exigida como condicionalidade do Bolsa Família
+     * (Lei 14.601/2023, art. 10): 60% de 4 a 5 anos; 75% de 6 a 17 anos.
+     * Fora dessas idades não há condicionalidade (null).
+     */
+    public static function frequenciaMinimaBolsaFamilia(?int $idade): ?float
+    {
+        return match (true) {
+            $idade === null => null,
+            $idade >= 4 && $idade < 6 => 60.0,
+            $idade >= 6 && $idade < 18 => 75.0,
+            default => null,
+        };
+    }
+
     public const ZONAS = ['urbana' => 'Urbana', 'rural' => 'Rural'];
 }

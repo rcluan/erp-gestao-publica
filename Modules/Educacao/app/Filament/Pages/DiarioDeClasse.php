@@ -47,6 +47,19 @@ class DiarioDeClasse extends Page
         $this->form->fill(['data' => now()->toDateString(), 'quantidade' => 1, 'alunos' => []]);
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('mapa')->label('Mapa de frequência do mês')->icon(Heroicon::OutlinedPrinter)->color('gray')
+                ->visible(fn () => filled($this->data['turma_id'] ?? null))
+                ->url(fn () => route('educacao.documento', array_filter([
+                    'tipo' => 'mapa-frequencia', 'id' => $this->data['turma_id'],
+                    'mes' => substr($this->data['data'] ?? now()->toDateString(), 0, 7),
+                    'componente' => $this->componenteId(),
+                ])), shouldOpenInNewTab: true),
+        ];
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->components([

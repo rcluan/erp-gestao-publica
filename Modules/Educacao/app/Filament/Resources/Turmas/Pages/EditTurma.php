@@ -8,6 +8,7 @@ use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 use Modules\Educacao\Actions\Diario;
 use Modules\Educacao\Filament\Resources\Turmas\TurmaResource;
+use Modules\Educacao\Filament\Support\DocumentosAcoes;
 
 class EditTurma extends EditRecord
 {
@@ -16,6 +17,7 @@ class EditTurma extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            DocumentosAcoes::turma(),
             Action::make('resultadoFinal')->label('Fechar resultado final')->icon(Heroicon::OutlinedCheckBadge)->color('warning')
                 ->visible(fn () => auth()->user()->can('edu.turmas.gerenciar'))
                 ->requiresConfirmation()

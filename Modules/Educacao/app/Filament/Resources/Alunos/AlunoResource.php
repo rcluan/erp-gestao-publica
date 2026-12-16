@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\GlobalSearch\GlobalSearchResult;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -25,6 +26,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Modules\Educacao\Filament\Resources\Alunos\Pages\CreateAluno;
 use Modules\Educacao\Filament\Resources\Alunos\Pages\EditAluno;
 use Modules\Educacao\Filament\Resources\Alunos\Pages\ListAlunos;
@@ -63,6 +65,28 @@ class AlunoResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['pessoa.nome', 'pessoa.nome_social', 'pessoa.cpf', 'codigo_inep'];
+    }
+
+    /** Busca global unificada: nome, nome social, CPF (com ou sem máscara), NIS, INEP ou nº de matrícula. */
+    public static function getGlobalSearchResults(string $search): Collection
+    {
+        if (mb_strlen(trim($search)) < 3) {
+            return collect();
+        }
+
+        return static::getGlobalSearchEloquentQuery()
+            ->with(['pessoa', 'matriculaAtual.escola', 'matriculaAtual.turma'])
+            ->buscar($search)->limit(static::getGlobalSearchResultsLimit())->get()
+            ->map(fn (Aluno $a) => new GlobalSearchResult(
+                title: $a->nome(),
+                url: static::getUrl('view', ['record' => $a]),
+                details: array_filter([
+                    'Nascimento' => $a->pessoa->data_nascimento?->format('d/m/Y'),
+                    'Escola' => $a->matriculaAtual?->escola?->nome,
+                    'Turma' => $a->matriculaAtual?->turma?->nome,
+                    'Situação' => $a->matriculaAtual?->situacaoNome(),
+                ]),
+            ));
     }
 
     public static function form(Schema $schema): Schema
