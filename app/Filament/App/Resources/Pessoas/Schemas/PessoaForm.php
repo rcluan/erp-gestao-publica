@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Pessoas\Schemas;
 
 use App\Filament\Schemas\EnderecoSection;
+use App\Models\Familia;
 use App\Models\Pessoa;
 use App\Rules\Cpf;
 use Filament\Forms\Components\Checkbox;
@@ -15,6 +16,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class PessoaForm
 {
@@ -56,10 +58,16 @@ class PessoaForm
             ]),
 
             Section::make('Família')->columns(2)->columnSpanFull()->schema([
+                // Closures do Filament recebem parâmetros por NOME ($record, $search...) ou por tipo.
                 Select::make('familia_id')->label('Família')
-                    ->relationship('familia', 'id')
-                    ->getOptionLabelFromRecordUsing(fn ($f) => "Família #{$f->id}".($f->responsavel ? " — {$f->responsavel->nome}" : ''))
-                    ->searchable()->preload(),
+                    ->relationship('familia', 'id', modifyQueryUsing: fn (Builder $query) => $query->with('responsavel'))
+                    ->getOptionLabelFromRecordUsing(fn (Familia $record) => $record->rotulo())
+                    ->searchable()
+                    ->getSearchResultsUsing(fn (string $search) => Familia::query()->with('responsavel')
+                        ->buscar($search)->limit(50)->get()
+                        ->mapWithKeys(fn (Familia $f) => [$f->id => $f->rotulo()])->all())
+                    ->preload()
+                    ->helperText('Busque pelo nº da família, código do CadÚnico ou nome do responsável.'),
                 Select::make('parentesco')->label('Relação com o responsável familiar')->options(Pessoa::PARENTESCOS),
             ]),
 

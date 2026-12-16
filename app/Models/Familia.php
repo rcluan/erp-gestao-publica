@@ -32,6 +32,23 @@ class Familia extends Model implements Auditable
         return $this->hasMany(Pessoa::class);
     }
 
+    /** Rótulo para listas e selects: "Família #12 — Nome do responsável". */
+    public function rotulo(): string
+    {
+        return "Família #{$this->id}".($this->responsavel ? " — {$this->responsavel->nome}" : '');
+    }
+
+    /** Busca por nº da família, código CadÚnico ou nome do responsável. */
+    public function scopeBuscar($query, string $termo)
+    {
+        $termo = trim($termo);
+
+        return $query->where(fn ($q) => $q
+            ->where('codigo_familiar', 'ilike', "%{$termo}%")
+            ->orWhereHas('responsavel', fn ($r) => $r->where('nome', 'ilike', "%{$termo}%"))
+            ->when(ctype_digit(ltrim($termo, '#')), fn ($q) => $q->orWhere('id', (int) ltrim($termo, '#'))));
+    }
+
     public function rendaPerCapita(): ?float
     {
         $qtd = $this->membros()->count();

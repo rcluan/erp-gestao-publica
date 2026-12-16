@@ -81,6 +81,17 @@ class TenancyTest extends TestCase
         $this->get('http://inexistente.localhost/app/login')->assertNotFound();
     }
 
+    public function test_assets_do_painel_do_orgao_apontam_para_public(): void
+    {
+        $this->criarOrgao('demo');
+
+        $html = $this->get('http://demo.localhost/app/login')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('/tenancy/assets/', $html);
+        $this->assertMatchesRegularExpression('#href="http://demo\.localhost/css/filament/filament/app\.css#', $html);
+        $this->assertFileExists(public_path('css/filament/filament/app.css'));
+    }
+
     public function test_credenciais_so_valem_no_proprio_orgao(): void
     {
         $a = $this->criarOrgao('orgao_a');

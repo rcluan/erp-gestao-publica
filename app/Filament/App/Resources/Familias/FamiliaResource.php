@@ -33,7 +33,7 @@ class FamiliaResource extends Resource
 
     public static function getRecordTitle(?Model $record): string
     {
-        return $record ? "Família #{$record->id}".($record->responsavel ? " — {$record->responsavel->nome}" : '') : 'Família';
+        return $record instanceof Familia ? $record->rotulo() : 'Família';
     }
 
     public static function form(Schema $schema): Schema

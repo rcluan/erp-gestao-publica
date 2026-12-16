@@ -6,6 +6,7 @@ use App\Actions\CriarOrgao;
 use App\Filament\App\Resources\Familias\Pages\EditFamilia;
 use App\Filament\App\Resources\Familias\RelationManagers\MembrosRelationManager;
 use App\Filament\App\Resources\Pessoas\Pages\CreatePessoa;
+use App\Filament\App\Resources\Pessoas\Pages\EditPessoa;
 use App\Models\Familia;
 use App\Models\Pessoa;
 use App\Models\User;
@@ -81,6 +82,27 @@ class CadastroUnicoTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame(2, Pessoa::where('nome', 'José da Silva')->count());
+    }
+
+    public function test_select_de_familia_lista_e_busca_com_rotulo(): void
+    {
+        $familia = Familia::create(['codigo_familiar' => '98765432100']);
+        $familia->definirResponsavel(Pessoa::create(['nome' => 'Raimunda Nonata']));
+        Familia::create(); // família sem responsável também precisa de rótulo
+
+        $form = Livewire::test(CreatePessoa::class)->assertOk();     // preload das opções (onde o erro ocorria)
+        $select = $form->instance()->getSchemaComponent('form.familia_id');
+
+        $this->assertSame("Família #{$familia->id} — Raimunda Nonata", $select->getOptions()[$familia->id]);
+        foreach (['raimunda', '98765', (string) $familia->id, "#{$familia->id}"] as $termo) {
+            $this->assertArrayHasKey($familia->id, $select->getSearchResults($termo), "busca por '{$termo}'");
+        }
+        $this->assertSame([], $select->getSearchResults('inexistente'));
+
+        // Edição de pessoa já vinculada exibe o rótulo da família selecionada
+        $membro = Pessoa::create(['nome' => 'Filho', 'familia_id' => $familia->id]);
+        Livewire::test(EditPessoa::class, ['record' => $membro->id])->assertOk()
+            ->assertSee('Raimunda Nonata');
     }
 
     public function test_composicao_familiar_e_responsavel(): void

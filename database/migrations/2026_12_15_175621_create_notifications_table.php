@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('type');
             $table->morphs('notifiable');
-            $table->text('data');
+            $table->jsonb('data'); // jsonb: o Filament filtra por data->>'format' (text quebra no PostgreSQL)
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
