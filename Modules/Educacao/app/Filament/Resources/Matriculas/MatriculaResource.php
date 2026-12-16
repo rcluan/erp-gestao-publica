@@ -10,6 +10,7 @@ use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -90,6 +91,8 @@ class MatriculaResource extends Resource
             TextEntry::make('data_enturmacao')->label('Enturmação')->date('d/m/Y')->placeholder('—'),
             TextEntry::make('data_saida')->label('Saída')->date('d/m/Y')->placeholder('—'),
             TextEntry::make('motivo_saida')->label('Motivo da saída')->placeholder('—'),
+            Section::make('Rendimento escolar')->columnSpanFull()->collapsible()
+                ->schema([View::make('educacao::rendimento')]),
         ]);
     }
 

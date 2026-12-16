@@ -20,6 +20,7 @@ use Modules\Educacao\Filament\Resources\Turmas\Pages\CreateTurma;
 use Modules\Educacao\Filament\Resources\Turmas\Pages\EditTurma;
 use Modules\Educacao\Filament\Resources\Turmas\Pages\ListTurmas;
 use Modules\Educacao\Filament\Resources\Turmas\RelationManagers\AlunosRelationManager;
+use Modules\Educacao\Filament\Resources\Turmas\RelationManagers\ProfessoresRelationManager;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Serie;
@@ -101,7 +102,7 @@ class TurmaResource extends Resource
 
     public static function getRelations(): array
     {
-        return [AlunosRelationManager::class];
+        return [AlunosRelationManager::class, ProfessoresRelationManager::class];
     }
 
     public static function getPages(): array

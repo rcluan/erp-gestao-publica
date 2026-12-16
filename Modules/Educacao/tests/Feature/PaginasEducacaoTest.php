@@ -24,6 +24,7 @@ class PaginasEducacaoTest extends EducacaoTestCase
             '/app/turmas', '/app/turmas/create', "/app/turmas/{$turma->id}/edit",
             '/app/alunos', '/app/alunos/create', "/app/alunos/{$aluno->id}", "/app/alunos/{$aluno->id}/edit",
             '/app/matriculas', '/app/matriculas/create', "/app/matriculas/{$m->id}",
+            '/app/educacao/diario', '/app/educacao/notas',
         ];
 
         foreach ($urls as $url) {

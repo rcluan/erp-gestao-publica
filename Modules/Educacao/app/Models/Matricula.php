@@ -5,6 +5,7 @@ namespace Modules\Educacao\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Educacao\Support\Edu;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -74,6 +75,16 @@ class Matricula extends Model implements Auditable
     public function turma(): BelongsTo
     {
         return $this->belongsTo(Turma::class);
+    }
+
+    public function frequencias(): HasMany
+    {
+        return $this->hasMany(Frequencia::class);
+    }
+
+    public function notas(): HasMany
+    {
+        return $this->hasMany(Nota::class);
     }
 
     public function situacaoNome(): string

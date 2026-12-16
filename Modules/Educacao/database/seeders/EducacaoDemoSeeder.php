@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 use Modules\Educacao\Actions\GestaoMatricula;
 use Modules\Educacao\Models\Aluno;
 use Modules\Educacao\Models\AnoLetivo;
+use Modules\Educacao\Models\Componente;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
@@ -36,6 +37,7 @@ class EducacaoDemoSeeder extends Seeder
         ];
 
         // Usuários: gestora da rede, secretária da escola central e professora
+        $criados = [];
         $usuarios = [
             ['Gestora da Educação', 'educacao@demo.local', 'gestor_educacao', $semed],
             ['Secretária Escolar', 'secretaria@demo.local', 'secretaria_escolar', $central->unidade],
@@ -45,7 +47,12 @@ class EducacaoDemoSeeder extends Seeder
             $u = User::create(['name' => $nome, 'email' => $email, 'password' => 'password', 'unidade_id' => $unidade->id]);
             $u->assignRole($perfil);
             $u->unidades()->attach($unidade);
+            $criados[$perfil] = $u;
         }
+
+        // Professora: regente do 4º ano e Matemática no 9º ano
+        $turmas['4A']->professores()->create(['user_id' => $criados['professor']->id]);
+        $turmas['9A']->professores()->create(['user_id' => $criados['professor']->id, 'componente_id' => Componente::where('nome', 'Matemática')->value('id')]);
 
         // Alunos: reaproveita os filhos da família demo do cadastro único + novos
         $gestao = app(GestaoMatricula::class);
