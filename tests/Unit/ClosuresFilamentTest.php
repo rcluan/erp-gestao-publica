@@ -24,7 +24,7 @@ class ClosuresFilamentTest extends TestCase
         'filter', 'reject', 'each', 'sortBy', 'sum', 'first', 'contains', 'groupBy', 'transform', 'flatMap',
         'withCount', 'with', 'has', 'doesntHave', 'tap', 'pipe', 'every', 'search', 'keyBy', 'partition',
         'listen', 'run', 'transaction', 'creating', 'created', 'updating', 'updated', 'saving', 'array_map',
-        'set', 'get', 'remember', 'pluck', 'mapToGroups', 'once',
+        'set', 'get', 'remember', 'pluck', 'mapToGroups', 'once', 'whereExists', 'whereNotExists',
     ];
 
     public function test_closures_do_filament_usam_parametros_injetaveis(): void

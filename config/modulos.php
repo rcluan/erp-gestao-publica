@@ -50,19 +50,32 @@ return [
         'pacote' => 'AssistenciaSocial',
         'recursos' => [
             'nucleo' => [
-                'nome' => 'Atendimento socioassistencial',
+                'nome' => 'Atendimento socioassistencial: unidades e territórios, Prontuário SUAS, atendimentos, encaminhamentos e visitas',
                 'obrigatorio' => true,
                 'permissoes' => [
-                    'social.atendimentos.registrar' => 'Registrar atendimentos e encaminhamentos',
-                    'social.prontuario.visualizar' => 'Visualizar prontuário SUAS (dado sensível)',
-                    'social.beneficios.conceder' => 'Conceder benefícios eventuais',
-                    'social.relatorios.visualizar' => 'Visualizar relatórios e RMA',
+                    'social.cadastros.gerenciar' => 'Gerenciar territórios das unidades socioassistenciais',
+                    'social.rede.todas' => 'Acessar todas as unidades da rede socioassistencial (sem isso, só as suas unidades)',
+                    'social.atendimentos.registrar' => 'Registrar atendimentos, encaminhamentos, visitas e atividades coletivas',
+                    'social.prontuario.visualizar' => 'Ler prontuários e relatos sigilosos (dado sensível)',
+                    'social.prontuario.gerenciar' => 'Abrir, atualizar e arquivar prontuários SUAS',
+                    'social.relatorios.visualizar' => 'Visualizar indicadores e relatórios da assistência social',
                 ],
             ],
         ],
         'perfis' => [
-            'tecnico' => ['permissoes' => ['social.atendimentos.registrar', 'social.prontuario.visualizar']],
-            'gestor' => ['permissoes' => ['social.relatorios.visualizar']],
+            'tecnico_suas' => ['rotulo' => 'Técnico(a) de referência (SUAS)', 'descricao' => 'Equipe técnica do CRAS/CREAS: prontuários, atendimentos e visitas da própria unidade.', 'permissoes' => [
+                'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'pessoas.visualizar', 'pessoas.gerenciar',
+            ]],
+            'recepcao_suas' => ['rotulo' => 'Recepção / cadastro (SUAS)', 'descricao' => 'Acolhida, agenda de visitas e cadastro de famílias, sem acesso aos relatos sigilosos.', 'permissoes' => [
+                'social.atendimentos.registrar', 'pessoas.visualizar', 'pessoas.gerenciar',
+            ]],
+            'coordenacao_suas' => ['rotulo' => 'Coordenação de unidade (SUAS)', 'descricao' => 'Coordenação do CRAS/CREAS: equipe técnica mais os indicadores da unidade.', 'permissoes' => [
+                'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'social.relatorios.visualizar',
+                'pessoas.visualizar', 'pessoas.gerenciar',
+            ]],
+            'gestor_suas' => ['rotulo' => 'Gestão da assistência social', 'descricao' => 'Secretaria e vigilância socioassistencial: toda a rede, territórios e indicadores (sem ler relatos sigilosos).', 'permissoes' => [
+                'social.rede.todas', 'social.cadastros.gerenciar', 'social.relatorios.visualizar', 'pessoas.visualizar', 'auditoria.visualizar',
+            ]],
         ],
     ],
 

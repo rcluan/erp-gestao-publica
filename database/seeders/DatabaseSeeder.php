@@ -6,6 +6,7 @@ use App\Actions\CriarOrgao;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Modules\AssistenciaSocial\Database\Seeders\AssistenciaSocialDemoSeeder;
 use Modules\Educacao\Database\Seeders\EducacaoDemoSeeder;
 use Modules\Frota\Database\Seeders\FrotaDemoSeeder;
 
@@ -34,6 +35,7 @@ class DatabaseSeeder extends Seeder
                 $this->call(DemoOrgaoSeeder::class);
                 $this->call(EducacaoDemoSeeder::class);
                 $this->call(FrotaDemoSeeder::class);
+                $this->call(AssistenciaSocialDemoSeeder::class);
             });
         }
     }

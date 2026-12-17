@@ -1,0 +1,64 @@
+<?php
+
+namespace Modules\AssistenciaSocial\Filament\Widgets;
+
+use App\Support\Modulos\Modulos;
+use Filament\Widgets\StatsOverviewWidget;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+use Modules\AssistenciaSocial\Filament\Resources\Encaminhamentos\EncaminhamentoResource;
+use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\ProntuarioResource;
+use Modules\AssistenciaSocial\Filament\Resources\Visitas\VisitaResource;
+use Modules\AssistenciaSocial\Models\Atendimento;
+use Modules\AssistenciaSocial\Models\AtividadeColetiva;
+use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\Prontuario;
+use Modules\AssistenciaSocial\Models\Visita;
+use Modules\AssistenciaSocial\Support\Suas;
+
+/** Indicadores do mês corrente (rede toda ou unidades do usuário). */
+class IndicadoresSocial extends StatsOverviewWidget
+{
+    protected static ?int $sort = 5;
+
+    protected ?string $heading = 'Assistência Social';
+
+    public static function canView(): bool
+    {
+        return Modulos::habilitado('assistencia-social')
+            && (auth()->user()?->canAny(['social.relatorios.visualizar', 'social.prontuario.visualizar']) ?? false);
+    }
+
+    protected function getDescription(): ?string
+    {
+        return now()->translatedFormat('F \d\e Y').(Suas::veTodaRede(auth()->user()) ? ' · toda a rede' : ' · suas unidades');
+    }
+
+    protected function getStats(): array
+    {
+        $user = auth()->user();
+        $mes = [now()->startOfMonth(), now()->endOfMonth()];
+
+        $atendimentos = Atendimento::visiveisPara($user)->whereBetween('data', $mes);
+        $total = (clone $atendimentos)->count();
+        $familias = (clone $atendimentos)->distinct()->count('familia_id');
+        $acolhidas = (clone $atendimentos)->where('tipo', 'acolhida')->count();
+        $prontuarios = Prontuario::visiveisPara($user)->where('situacao', 'ativo')->count();
+        $novos = Prontuario::visiveisPara($user)->whereBetween('aberto_em', $mes)->count();
+        $aguardando = Encaminhamento::visiveisPara($user)->where('situacao', 'aguardando');
+        $atrasados = (clone $aguardando)->whereDate('prazo_retorno', '<', today())->count();
+        $visitas = Visita::visiveisPara($user)->where('situacao', 'agendada')->whereBetween('prevista_para', [today(), today()->addDays(7)->endOfDay()])->count();
+        $coletivas = AtividadeColetiva::visiveisPara($user)->whereBetween('data', $mes)->count();
+
+        return [
+            Stat::make('Atendimentos no mês', $total)->description("{$familias} famílias · {$acolhidas} acolhidas")->icon('heroicon-o-chat-bubble-left-right'),
+            Stat::make('Prontuários ativos', $prontuarios)->description("{$novos} abertos no mês")->icon('heroicon-o-folder-open')
+                ->url(ProntuarioResource::canViewAny() ? ProntuarioResource::getUrl() : null),
+            Stat::make('Encaminhamentos aguardando retorno', (clone $aguardando)->count())
+                ->description($atrasados ? "{$atrasados} com prazo vencido" : 'Nenhum com prazo vencido')
+                ->color($atrasados ? 'warning' : 'success')->icon('heroicon-o-arrow-top-right-on-square')
+                ->url(EncaminhamentoResource::canViewAny() ? EncaminhamentoResource::getUrl() : null),
+            Stat::make('Visitas nos próximos 7 dias', $visitas)->description("{$coletivas} atividades coletivas no mês")->icon('heroicon-o-home-modern')
+                ->url(VisitaResource::canViewAny() ? VisitaResource::getUrl() : null),
+        ];
+    }
+}

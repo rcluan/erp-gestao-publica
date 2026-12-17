@@ -15,13 +15,13 @@ class DemoOrgaoSeeder extends Seeder
     {
         $semas = Unidade::create(['nome' => 'Secretaria de Assistência Social', 'sigla' => 'SEMAS', 'tipo' => 'secretaria']);
         $cras = Unidade::create(['nome' => 'CRAS Centro', 'tipo' => 'cras', 'parent_id' => $semas->id]);
-        Unidade::create(['nome' => 'CREAS Municipal', 'tipo' => 'creas', 'parent_id' => $semas->id]);
+        Unidade::create(['nome' => 'CREAS Municipal', 'sigla' => 'CREAS', 'tipo' => 'creas', 'parent_id' => $semas->id]);
 
         $tecnica = User::create([
             'name' => 'Assistente Social Demo', 'email' => 'tecnica@demo.local', 'password' => 'password',
             'cargo' => 'Assistente Social', 'unidade_id' => $cras->id,
         ]);
-        $tecnica->assignRole('tecnico');
+        $tecnica->assignRole('tecnico_suas');
         $tecnica->unidades()->attach($cras);
 
         $familia = Familia::create(['codigo_familiar' => '00000000001', 'renda_familiar_total' => 750, 'cadunico_atualizado_em' => now()->subMonths(8)]);
