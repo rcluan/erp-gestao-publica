@@ -143,7 +143,7 @@ class Diario
             return;
         }
 
-        $atribuido = $user->can('edu.diario.lancar') && $turma->professores()->where('user_id', $user->id)
+        $atribuido = $user->can('edu.diario.lancar') && $turma->professores()->docenciaDo($user)
             ->where(fn ($q) => $q->whereNull('componente_id')->when($componenteId, fn ($q) => $q->orWhere('componente_id', $componenteId)))
             ->exists();
 

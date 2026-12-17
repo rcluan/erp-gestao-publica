@@ -48,7 +48,7 @@
 <h2>Informações complementares</h2>
 <table class="dados">
     <tr>
-        <td><span class="rotulo">Atendimento educacional especializado</span>{{ $sim($aluno->necessita_atendimento_especializado) }}{{ $aluno->tipo_deficiencia ? " — {$aluno->tipo_deficiencia}" : '' }}</td>
+        <td><span class="rotulo">Atendimento educacional especializado</span>{{ $sim($aluno->necessita_atendimento_especializado) }}{{ $aluno->pessoa->deficiencias ? ' — '.collect($aluno->pessoa->deficiencias)->map(fn ($d) => \App\Models\Pessoa::DEFICIENCIAS[$d] ?? $d)->implode(', ') : '' }}</td>
         <td><span class="rotulo">Bolsa Família</span>{{ $sim($aluno->beneficiario_bolsa_familia) }}</td>
     </tr>
     <tr>

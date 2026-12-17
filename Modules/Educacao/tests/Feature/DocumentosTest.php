@@ -100,7 +100,7 @@ class DocumentosTest extends EducacaoTestCase
     public function test_permissoes_e_escopo_dos_documentos(): void
     {
         $prof = $this->usuario('professor', $this->escola);
-        $this->turmaA->professores()->create(['user_id' => $prof->id]);
+        $this->atribuir($this->turmaA, $prof);
         $outraTurma = $this->turma($this->escola, nome: 'B');
         $outraEscola = $this->escola('EMEF Outra');
         $secretariaOutra = $this->usuario('secretaria_escolar', $outraEscola);

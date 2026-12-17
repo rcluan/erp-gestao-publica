@@ -14,7 +14,7 @@ class Componente extends Model implements Auditable
 
     protected $table = 'edu_componentes';
 
-    protected $fillable = ['nome', 'sigla', 'area'];
+    protected $fillable = ['nome', 'sigla', 'area', 'disciplina_censo'];
 
     public function series(): BelongsToMany
     {

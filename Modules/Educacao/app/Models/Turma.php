@@ -16,11 +16,11 @@ class Turma extends Model implements Auditable
 
     protected $table = 'edu_turmas';
 
-    protected $fillable = ['escola_id', 'ano_letivo_id', 'serie_id', 'nome', 'turno', 'vagas', 'sala', 'codigo_inep', 'ativo'];
+    protected $fillable = ['escola_id', 'ano_letivo_id', 'serie_id', 'nome', 'turno', 'vagas', 'sala', 'codigo_inep', 'ativo', 'tipo_atendimento', 'mediacao', 'horario_inicio', 'horario_fim', 'dias_semana', 'etapa_censo'];
 
-    protected $attributes = ['ativo' => true, 'vagas' => 30];
+    protected $attributes = ['ativo' => true, 'vagas' => 30, 'tipo_atendimento' => 'escolarizacao', 'mediacao' => 'presencial'];
 
-    protected $casts = ['ativo' => 'boolean'];
+    protected $casts = ['ativo' => 'boolean', 'dias_semana' => 'array'];
 
     public function escola(): BelongsTo
     {
@@ -52,6 +52,12 @@ class Turma extends Model implements Auditable
         return $this->hasMany(ProfessorTurma::class);
     }
 
+    /** Etapa do Censo: a da turma (ex.: multietapa) ou, se vazia, a da série. */
+    public function etapaCenso(): ?string
+    {
+        return $this->etapa_censo ?: $this->serie?->etapa_censo;
+    }
+
     public function aulas(): HasMany
     {
         return $this->hasMany(Aula::class);
@@ -62,11 +68,11 @@ class Turma extends Model implements Auditable
     {
         $todos = $this->serie->componentes()->orderBy('nome')->get();
 
-        if (! $user || $user->can('edu.diario.todas') || $this->professores()->where('user_id', $user->id)->whereNull('componente_id')->exists()) {
+        if (! $user || $user->can('edu.diario.todas') || $this->professores()->docenciaDo($user)->whereNull('componente_id')->exists()) {
             return $todos;
         }
 
-        $meus = $this->professores()->where('user_id', $user->id)->pluck('componente_id');
+        $meus = $this->professores()->docenciaDo($user)->pluck('componente_id');
 
         return $todos->whereIn('id', $meus)->values();
     }
@@ -78,7 +84,7 @@ class Turma extends Model implements Auditable
             return $query->visiveisPara($user);
         }
 
-        return $query->whereIn('id', ProfessorTurma::where('user_id', $user->id)->select('turma_id'));
+        return $query->whereIn('id', ProfessorTurma::docenciaDo($user)->select('turma_id'));
     }
 
     public function vagasDisponiveis(): int

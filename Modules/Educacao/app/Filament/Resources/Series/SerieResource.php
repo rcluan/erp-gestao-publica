@@ -21,6 +21,7 @@ use Modules\Educacao\Filament\Resources\Series\Pages\CreateSerie;
 use Modules\Educacao\Filament\Resources\Series\Pages\EditSerie;
 use Modules\Educacao\Filament\Resources\Series\Pages\ListSeries;
 use Modules\Educacao\Models\Serie;
+use Modules\Educacao\Support\Censo;
 use Modules\Educacao\Support\Edu;
 use UnitEnum;
 
@@ -51,7 +52,8 @@ class SerieResource extends Resource
         return $schema->components([
             Section::make()->columns(4)->columnSpanFull()->schema([
                 TextInput::make('nome')->required()->maxLength(60),
-                Select::make('etapa')->options(Edu::ETAPAS)->required()->columnSpan(2),
+                Select::make('etapa')->options(Edu::ETAPAS)->required(),
+                Select::make('etapa_censo')->label('Etapa no Censo Escolar')->options(Censo::ETAPAS),
                 TextInput::make('ordem')->numeric()->default(0)->helperText('Sequência na progressão'),
                 TextInput::make('idade_referencia')->label('Idade de referência')->numeric(),
                 Toggle::make('avaliacao_conceitual')->label('Avaliação por parecer (sem nota)')->inline(false)

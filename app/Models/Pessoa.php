@@ -24,6 +24,16 @@ class Pessoa extends Model implements Auditable
         'indigena' => 'Indígena', 'nao_declarada' => 'Não declarada',
     ];
 
+    public const NACIONALIDADES = ['brasileira' => 'Brasileira', 'naturalizada' => 'Brasileira (naturalizada)', 'estrangeira' => 'Estrangeira'];
+
+    /** Deficiência, transtorno do espectro autista e altas habilidades (categorias do Censo Escolar). */
+    public const DEFICIENCIAS = [
+        'cegueira' => 'Cegueira', 'baixa_visao' => 'Baixa visão', 'visao_monocular' => 'Visão monocular',
+        'surdez' => 'Surdez', 'deficiencia_auditiva' => 'Deficiência auditiva', 'surdocegueira' => 'Surdocegueira',
+        'deficiencia_fisica' => 'Deficiência física', 'deficiencia_intelectual' => 'Deficiência intelectual',
+        'tea' => 'Transtorno do espectro autista (TEA)', 'altas_habilidades' => 'Altas habilidades / superdotação',
+    ];
+
     /** Relação com o responsável familiar (padrão CadÚnico). */
     public const PARENTESCOS = [
         'responsavel' => 'Responsável familiar', 'conjuge' => 'Cônjuge ou companheiro(a)',
@@ -35,11 +45,15 @@ class Pessoa extends Model implements Auditable
     protected $fillable = [
         'nome', 'nome_social', 'cpf', 'nis', 'cns', 'rg', 'data_nascimento', 'sexo', 'raca_cor',
         'nome_mae', 'nome_pai', 'telefone', 'email', 'possui_deficiencia', 'familia_id', 'parentesco', 'observacoes',
+        'nacionalidade', 'pais_nacionalidade', 'municipio_nascimento_ibge', 'deficiencias',
     ];
+
+    protected $attributes = ['nacionalidade' => 'brasileira'];
 
     protected $casts = [
         'data_nascimento' => 'date',
         'possui_deficiencia' => 'boolean',
+        'deficiencias' => 'array',
     ];
 
     protected function cpf(): Attribute

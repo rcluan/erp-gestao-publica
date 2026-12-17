@@ -25,13 +25,13 @@ class DemoOrgaoSeeder extends Seeder
         $tecnica->unidades()->attach($cras);
 
         $familia = Familia::create(['codigo_familiar' => '00000000001', 'renda_familiar_total' => 750, 'cadunico_atualizado_em' => now()->subMonths(8)]);
-        $familia->endereco()->create(['logradouro' => 'Rua Projetada', 'numero' => '100', 'bairro' => 'Centro', 'zona' => 'urbana', 'municipio' => 'Demonstração', 'uf' => 'CE']);
+        $familia->endereco()->create(['logradouro' => 'Rua Projetada', 'numero' => '100', 'bairro' => 'Centro', 'zona' => 'urbana', 'cep' => '63100-000', 'municipio' => 'Crato', 'municipio_ibge' => '2304202', 'uf' => 'CE']);
 
         $responsavel = Pessoa::create(['nome' => 'Francisca Maria da Silva', 'cpf' => '529.982.247-25', 'nis' => '12345678901', 'data_nascimento' => '1988-04-12', 'sexo' => 'F', 'raca_cor' => 'parda', 'nome_mae' => 'Antônia da Silva']);
         $familia->definirResponsavel($responsavel);
 
         foreach ([['João Pedro da Silva', '2012-09-03', 'M'], ['Ana Clara da Silva', '2016-01-20', 'F']] as [$nome, $nasc, $sexo]) {
-            Pessoa::create(['nome' => $nome, 'data_nascimento' => $nasc, 'sexo' => $sexo, 'raca_cor' => 'parda', 'nome_mae' => 'Francisca Maria da Silva', 'familia_id' => $familia->id, 'parentesco' => 'filho']);
+            Pessoa::create(['nome' => $nome, 'data_nascimento' => $nasc, 'sexo' => $sexo, 'raca_cor' => 'parda', 'nome_mae' => 'Francisca Maria da Silva', 'familia_id' => $familia->id, 'parentesco' => 'filho', 'municipio_nascimento_ibge' => '2304202']);
         }
     }
 }

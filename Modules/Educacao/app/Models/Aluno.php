@@ -20,7 +20,7 @@ class Aluno extends Model implements Auditable
 
     protected $fillable = [
         'pessoa_id', 'codigo_inep', 'responsavel_id', 'responsavel_parentesco',
-        'necessita_atendimento_especializado', 'tipo_deficiencia', 'beneficiario_bolsa_familia',
+        'necessita_atendimento_especializado', 'beneficiario_bolsa_familia',
         'restricoes_alimentares', 'observacoes',
     ];
 

@@ -11,7 +11,7 @@
     </tr>
     @if ($turma->professores->isNotEmpty())
     <tr><td colspan="5"><span class="rotulo">Professores</span>
-        {{ $turma->professores->map(fn ($p) => $p->professor->name.' ('.($p->componente?->nome ?? 'regente').')')->implode('; ') }}
+        {{ $turma->professores->map(fn ($p) => $p->profissional->nome().' ('.($p->funcao === 'docente' ? ($p->componente?->nome ?? 'regente') : mb_strtolower(\Modules\Educacao\Support\Censo::FUNCOES_TURMA[$p->funcao] ?? $p->funcao)).')')->implode('; ') }}
     </td></tr>
     @endif
 </table>

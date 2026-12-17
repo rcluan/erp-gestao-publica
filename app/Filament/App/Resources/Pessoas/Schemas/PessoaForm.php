@@ -4,9 +4,11 @@ namespace App\Filament\App\Resources\Pessoas\Schemas;
 
 use App\Filament\Schemas\EnderecoSection;
 use App\Models\Familia;
+use App\Models\Municipio;
 use App\Models\Pessoa;
 use App\Rules\Cpf;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -68,9 +70,19 @@ class PessoaForm
                 ->live(onBlur: true),
             Select::make('sexo')->options(Pessoa::SEXOS),
             Select::make('raca_cor')->label('Cor/raça')->options(Pessoa::RACAS_CORES),
-            Toggle::make('possui_deficiencia')->label('Pessoa com deficiência')->inline(false),
+            Toggle::make('possui_deficiencia')->label('Deficiência, TEA ou altas habilidades')->inline(false)->live(),
             TextInput::make('nome_mae')->label('Nome da mãe')->columnSpan(2)->live(onBlur: true),
             TextInput::make('nome_pai')->label('Nome do pai')->columnSpan(2),
+            Select::make('nacionalidade')->options(Pessoa::NACIONALIDADES)->default('brasileira')->required()->live(),
+            Select::make('municipio_nascimento_ibge')->label('Município de nascimento')->columnSpan(2)
+                ->searchable()->getSearchResultsUsing(fn (string $search) => Municipio::buscar($search))
+                ->getOptionLabelUsing(fn ($value) => Municipio::rotuloDe($value))
+                ->helperText('Digite o nome (ex.: "crato ce") ou o código IBGE.')
+                ->visible(fn (Get $get) => $get('nacionalidade') !== 'estrangeira'),
+            TextInput::make('pais_nacionalidade')->label('País de nacionalidade')->maxLength(60)->columnSpan(2)
+                ->visible(fn (Get $get) => $get('nacionalidade') === 'estrangeira'),
+            CheckboxList::make('deficiencias')->label('Tipos')->options(Pessoa::DEFICIENCIAS)->columns(3)->columnSpanFull()
+                ->visible(fn (Get $get) => (bool) $get('possui_deficiencia')),
 
             // Alerta de possível duplicidade (mesmo nome + nascimento + mãe)
             Text::make(fn (Get $get, ?Pessoa $record) => 'Possível duplicidade: '.self::duplicadas($get, $record)

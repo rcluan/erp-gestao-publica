@@ -106,7 +106,7 @@ class DocumentosEscolares
 
     public function listaTurma(Turma $turma): Response
     {
-        $turma->load(['escola.endereco', 'serie', 'anoLetivo', 'professores.professor', 'professores.componente']);
+        $turma->load(['escola.endereco', 'serie', 'anoLetivo', 'professores.profissional.pessoa', 'professores.componente']);
         $matriculas = Matricula::with('aluno.pessoa')->where('turma_id', $turma->id)
             ->whereIn('situacao', ['cursando', 'aprovado', 'reprovado'])->get()
             ->sortBy(fn (Matricula $m) => mb_strtolower($m->aluno->nome()))->values();

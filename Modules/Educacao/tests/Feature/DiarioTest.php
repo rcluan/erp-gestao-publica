@@ -91,7 +91,7 @@ class DiarioTest extends EducacaoTestCase
     {
         $prof = $this->usuario('professor');
         $outra = $this->turma($this->turmaA->escola, nome: 'B');
-        $this->turmaA->professores()->create(['user_id' => $prof->id, 'componente_id' => $this->mat()]);
+        $this->atribuir($this->turmaA, $prof, $this->mat());
 
         $this->assertSame([$this->turmaA->id], Turma::doDiario($prof)->pluck('id')->all());
         $this->assertSame(['Matemática'], $this->turmaA->componentesPara($prof)->pluck('nome')->all());
@@ -149,7 +149,7 @@ class DiarioTest extends EducacaoTestCase
     public function test_tela_de_chamada_carrega_e_salva(): void
     {
         $prof = $this->usuario('professor');
-        $this->turmaA->professores()->create(['user_id' => $prof->id]);
+        $this->atribuir($this->turmaA, $prof);
         $this->actingAs($prof);
 
         $tela = Livewire::test(DiarioDeClasse::class)

@@ -5,6 +5,7 @@ namespace Modules\Educacao\Filament\Resources\Turmas;
 use App\Filament\Concerns\RecursoDeModulo;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -25,6 +26,7 @@ use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
+use Modules\Educacao\Support\Censo;
 use Modules\Educacao\Support\Edu;
 use UnitEnum;
 
@@ -70,6 +72,16 @@ class TurmaResource extends Resource
                 TextInput::make('sala')->maxLength(30),
                 TextInput::make('codigo_inep')->label('Código INEP da turma')->maxLength(12),
                 Toggle::make('ativo')->default(true)->inline(false),
+            ]),
+            Section::make('Censo Escolar')->columns(4)->columnSpanFull()->collapsible()->schema([
+                Select::make('tipo_atendimento')->label('Tipo de atendimento')->options(Censo::TIPOS_ATENDIMENTO)->default('escolarizacao')->required(),
+                Select::make('mediacao')->label('Mediação didático-pedagógica')->options(Censo::MEDIACOES)->default('presencial')->required(),
+                TextInput::make('horario_inicio')->label('Horário de início')->type('time'),
+                TextInput::make('horario_fim')->label('Horário de término')->type('time'),
+                CheckboxList::make('dias_semana')->label('Dias de funcionamento')->options(Edu::DIAS_SEMANA + [6 => 'Sábado', 7 => 'Domingo'])
+                    ->columns(7)->columnSpan(3)->default([1, 2, 3, 4, 5]),
+                Select::make('etapa_censo')->label('Etapa no Censo')->options(Censo::ETAPAS)
+                    ->placeholder('A mesma da série')->helperText('Preencha só se for diferente da série (ex.: turma multietapa).'),
             ]),
         ]);
     }

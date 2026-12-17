@@ -27,6 +27,7 @@ class PaginasEducacaoTest extends EducacaoTestCase
             '/app/educacao/diario', '/app/educacao/notas', '/app/educacao/relatorios', '/app',
             '/app/rotas-escolares', '/app/rotas-escolares/create', '/app/frota/veiculos', '/app/frota/condutores', '/app/cardapios', '/app/cardapios/create',
             '/app/estoque', '/app/generos', '/app/fornecedores', '/app/refeicoes',
+            '/app/profissionais-escolares', '/app/profissionais-escolares/create', '/app/educacao/censo-escolar',
         ];
 
         foreach ($urls as $url) {

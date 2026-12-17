@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Educacao\Filament\Resources\Componentes\Pages\ManageComponentes;
 use Modules\Educacao\Models\Componente;
+use Modules\Educacao\Support\Censo;
 use Modules\Educacao\Support\Edu;
 use UnitEnum;
 
@@ -43,6 +44,7 @@ class ComponenteResource extends Resource
             TextInput::make('nome')->required()->maxLength(80),
             TextInput::make('sigla')->maxLength(10),
             Select::make('area')->label('Área do conhecimento')->options(Edu::AREAS),
+            Select::make('disciplina_censo')->label('Disciplina no Censo Escolar')->options(Censo::DISCIPLINAS),
         ]);
     }
 

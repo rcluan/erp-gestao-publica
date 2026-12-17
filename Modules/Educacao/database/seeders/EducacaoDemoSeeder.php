@@ -18,6 +18,7 @@ use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Fornecedor;
 use Modules\Educacao\Models\Genero;
 use Modules\Educacao\Models\Matricula;
+use Modules\Educacao\Models\Profissional;
 use Modules\Educacao\Models\Refeicao;
 use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
@@ -36,14 +37,17 @@ class EducacaoDemoSeeder extends Seeder
 
         $central = Escola::create(['nome' => 'EMEF Professora Maria das Dores', 'codigo_inep' => '23000001', 'zona' => 'urbana']);
         $rural = Escola::create(['nome' => 'EMEIEF Sítio Boa Vista', 'codigo_inep' => '23000002', 'zona' => 'rural']);
-        $central->endereco()->create(['logradouro' => 'Av. Principal', 'numero' => '500', 'bairro' => 'Centro', 'zona' => 'urbana']);
-        $rural->endereco()->create(['logradouro' => 'Sítio Boa Vista', 'bairro' => 'Zona Rural', 'zona' => 'rural']);
+        $municipio = ['cep' => '63100-000', 'municipio' => 'Crato', 'municipio_ibge' => '2304202', 'uf' => 'CE'];
+        $central->endereco()->create(['logradouro' => 'Av. Principal', 'numero' => '500', 'bairro' => 'Centro', 'zona' => 'urbana', ...$municipio]);
+        $rural->endereco()->create(['logradouro' => 'Sítio Boa Vista', 'bairro' => 'Zona Rural', 'zona' => 'rural', ...$municipio]);
 
         $serie = fn (string $nome) => Serie::where('nome', $nome)->value('id');
+        $manha = ['horario_inicio' => '07:00', 'horario_fim' => '11:00', 'dias_semana' => [1, 2, 3, 4, 5]];
+        $tarde = ['horario_inicio' => '13:00', 'horario_fim' => '17:00', 'dias_semana' => [1, 2, 3, 4, 5]];
         $turmas = [
-            '4A' => Turma::create(['escola_id' => $central->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('4º ano'), 'nome' => '4º ano A', 'turno' => 'matutino', 'vagas' => 30]),
-            '9A' => Turma::create(['escola_id' => $central->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('9º ano'), 'nome' => '9º ano A', 'turno' => 'vespertino', 'vagas' => 35]),
-            'PRE' => Turma::create(['escola_id' => $rural->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('Pré II'), 'nome' => 'Pré II', 'turno' => 'matutino', 'vagas' => 20]),
+            '4A' => Turma::create(['escola_id' => $central->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('4º ano'), 'nome' => '4º ano A', 'turno' => 'matutino', 'vagas' => 30, ...$manha]),
+            '9A' => Turma::create(['escola_id' => $central->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('9º ano'), 'nome' => '9º ano A', 'turno' => 'vespertino', 'vagas' => 35, ...$tarde]),
+            'PRE' => Turma::create(['escola_id' => $rural->id, 'ano_letivo_id' => $ano->id, 'serie_id' => $serie('Pré II'), 'nome' => 'Pré II', 'turno' => 'matutino', 'vagas' => 20, ...$manha]),
         ];
 
         // Usuários: gestora da rede, secretária da escola central e professora
@@ -62,9 +66,7 @@ class EducacaoDemoSeeder extends Seeder
             $criados[$perfil] = $u;
         }
 
-        // Professora: regente do 4º ano e Matemática no 9º ano
-        $turmas['4A']->professores()->create(['user_id' => $criados['professor']->id]);
-        $turmas['9A']->professores()->create(['user_id' => $criados['professor']->id, 'componente_id' => Componente::where('nome', 'Matemática')->value('id')]);
+        $this->profissionais($ano, $turmas, $central, $rural, $criados['professor']);
 
         // Alunos: reaproveita os filhos da família demo do cadastro único + novos
         $gestao = app(GestaoMatricula::class);
@@ -79,7 +81,9 @@ class EducacaoDemoSeeder extends Seeder
         foreach ($nomes as $i => $nome) {
             $turma = array_values($turmas)[$i % 3];
             $idade = ['4A' => 9, '9A' => 14, 'PRE' => 5][array_search($turma, $turmas, true)];
-            $pessoa = Pessoa::create(['nome' => $nome, 'data_nascimento' => now()->subYears($idade)->subDays(30 * $i), 'sexo' => $i % 2 ? 'F' : 'M', 'raca_cor' => 'parda', 'nome_mae' => 'Mãe de '.$nome]);
+            $pessoa = Pessoa::create(['nome' => $nome, 'data_nascimento' => now()->subYears($idade)->subDays(30 * $i), 'sexo' => $i % 2 ? 'F' : 'M', 'raca_cor' => 'parda', 'nome_mae' => 'Mãe de '.$nome,
+                'municipio_nascimento_ibge' => $i === 5 ? null : '2304202']); // uma pendência proposital no Censo
+            $pessoa->endereco()->create(['logradouro' => 'Rua '.($i + 1), 'bairro' => 'Centro', 'zona' => 'urbana', ...$municipio]);
             $aluno = Aluno::create(['pessoa_id' => $pessoa->id, 'restricoes_alimentares' => $i === 2 ? 'Intolerância à lactose' : null]);
             $gestao->matricular(['aluno_id' => $aluno->id, 'escola_id' => $turma->escola_id, 'ano_letivo_id' => $ano->id, 'serie_id' => $turma->serie_id, 'turma_id' => $i === 7 ? null : $turma->id, 'utiliza_transporte' => $turma->escola_id === $rural->id, 'data_matricula' => $ano->inicio->toDateString()]);
         }
@@ -87,6 +91,37 @@ class EducacaoDemoSeeder extends Seeder
         $this->diario($ano, $turmas, $criados['gestor_educacao']);
         $this->transporte($ano, $rural, $central);
         $this->alimentacao($ano, [$central, $rural], $criados['nutricionista']);
+    }
+
+    /** Profissionais escolares: professora (com login), diretores e professora do pré (sem login). */
+    private function profissionais(AnoLetivo $ano, array $turmas, Escola $central, Escola $rural, User $professoraLogin): void
+    {
+        $nasc = ['municipio_nascimento_ibge' => '2304202', 'raca_cor' => 'parda'];
+        $end = ['bairro' => 'Centro', 'zona' => 'urbana', 'cep' => '63100-000', 'municipio' => 'Crato', 'municipio_ibge' => '2304202', 'uf' => 'CE'];
+        $novo = function (string $nome, string $cpf, string $sexo, string $nascimento, array $dados) use ($nasc, $end) {
+            $pessoa = Pessoa::create(['nome' => $nome, 'cpf' => $cpf, 'sexo' => $sexo, 'data_nascimento' => $nascimento, 'nome_mae' => "Mãe de {$nome}", ...$nasc]);
+            $pessoa->endereco()->create(['logradouro' => 'Rua dos Professores', ...$end]);
+
+            return Profissional::create(['pessoa_id' => $pessoa->id, ...$dados]);
+        };
+
+        $ana = $novo('Ana Paula Ribeiro', '284.716.093-04', 'F', '1985-03-12', ['user_id' => $professoraLogin->id, 'escolaridade' => 'superior', 'formacao_continuada' => ['anos_iniciais', 'educacao_especial']]);
+        $ana->formacoes()->create(['nivel' => 'graduacao', 'curso' => 'Pedagogia', 'licenciatura' => true, 'instituicao' => 'Universidade Regional do Cariri', 'ano_conclusao' => 2008]);
+        $ana->formacoes()->create(['nivel' => 'especializacao', 'curso' => 'Alfabetização e Letramento', 'instituicao' => 'Universidade Regional do Cariri', 'ano_conclusao' => 2012]);
+        $rita = $novo('Rita de Cássia Moura', '615.203.948-70', 'F', '1975-08-20', ['escolaridade' => 'superior', 'formacao_continuada' => ['gestao_escolar']]);
+        $rita->formacoes()->create(['nivel' => 'graduacao', 'curso' => 'Letras', 'licenciatura' => true, 'instituicao' => 'Universidade Federal do Cariri', 'ano_conclusao' => 1999]);
+        $joaquim = $novo('Joaquim Batista Neto', '830.194.572-97', 'M', '1970-01-05', ['escolaridade' => 'superior']);
+        $joaquim->formacoes()->create(['nivel' => 'graduacao', 'curso' => 'Pedagogia', 'licenciatura' => true, 'ano_conclusao' => 1996]);
+        $lucia = $novo('Maria Lúcia Gomes', '472.850.136-17', 'F', '1990-11-30', ['escolaridade' => 'medio_completo']);
+
+        // Ana: regente do 4º ano e Matemática no 9º ano; Lúcia: regente do Pré II (temporária, sem login)
+        $turmas['4A']->professores()->create(['profissional_id' => $ana->id, 'situacao_funcional' => 'concursado']);
+        $turmas['9A']->professores()->create(['profissional_id' => $ana->id, 'componente_id' => Componente::where('nome', 'Matemática')->value('id'), 'situacao_funcional' => 'concursado']);
+        $turmas['PRE']->professores()->create(['profissional_id' => $lucia->id, 'situacao_funcional' => 'temporario']);
+
+        $central->gestores()->create(['ano_letivo_id' => $ano->id, 'profissional_id' => $rita->id, 'cargo' => 'diretor', 'criterio_acesso' => 'eleicao', 'situacao_funcional' => 'concursado']);
+        // Sem critério de acesso: pendência proposital para a conferência do Censo
+        $rural->gestores()->create(['ano_letivo_id' => $ano->id, 'profissional_id' => $joaquim->id, 'cargo' => 'diretor', 'situacao_funcional' => 'concursado']);
     }
 
     private function transporte(AnoLetivo $ano, Escola $rural, Escola $central): void
@@ -103,7 +138,7 @@ class EducacaoDemoSeeder extends Seeder
 
         foreach (Matricula::where('escola_id', $rural->id)->where('utiliza_transporte', true)->where('situacao', 'cursando')->get() as $i => $m) {
             $servico->vincular($r1, $m, $i % 2 ? 'Vila São José' : 'Riacho Fundo');
-            $m->aluno->pessoa->endereco()->firstOrCreate([], ['logradouro' => $i % 2 ? 'Vila São José' : 'Sítio Riacho Fundo', 'bairro' => 'Zona Rural', 'zona' => 'rural']);
+            $m->aluno->pessoa->endereco()->updateOrCreate([], ['logradouro' => $i % 2 ? 'Vila São José' : 'Sítio Riacho Fundo', 'bairro' => 'Zona Rural', 'zona' => 'rural', 'cep' => '63100-000', 'municipio_ibge' => '2304202', 'uf' => 'CE']);
         }
         // Aluno da sede que mora no assentamento: na rota R02; outro declarou transporte e ainda está sem rota
         $daSede = Matricula::where('escola_id', $central->id)->where('situacao', 'cursando')->orderBy('id')->take(2)->get();

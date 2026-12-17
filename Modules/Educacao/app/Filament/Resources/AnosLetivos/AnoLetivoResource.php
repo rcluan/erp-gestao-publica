@@ -64,6 +64,10 @@ class AnoLetivoResource extends Resource
                 TextInput::make('frequencia_minima')->label('Frequência mínima (%)')->numeric()->minValue(0)->maxValue(100)->default(75)->required(),
                 TextInput::make('dias_letivos')->label('Dias letivos')->numeric()->default(200)->required(),
             ]),
+            Section::make('Censo Escolar')->columns(4)->columnSpanFull()->collapsible()->schema([
+                DatePicker::make('censo_data_referencia')->label('Data de referência do Censo')
+                    ->helperText('Vazio = última quarta-feira de maio. Conta as matrículas ativas nessa data.'),
+            ]),
             Section::make('Alimentação escolar (PNAE)')->columns(4)->columnSpanFull()->collapsible()->schema([
                 TextInput::make('pnae_valor_repassado')->label('Valor repassado pelo FNDE no exercício (R$)')->numeric()->minValue(0)->columnSpan(2),
                 TextInput::make('pnae_meta_agricultura_familiar')->label('Mínimo para agricultura familiar (%)')->numeric()->minValue(0)->maxValue(100)->default(45)->required()

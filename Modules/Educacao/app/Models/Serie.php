@@ -14,7 +14,7 @@ class Serie extends Model implements Auditable
 
     protected $table = 'edu_series';
 
-    protected $fillable = ['nome', 'etapa', 'ordem', 'idade_referencia', 'avaliacao_conceitual', 'ativo'];
+    protected $fillable = ['nome', 'etapa', 'ordem', 'idade_referencia', 'avaliacao_conceitual', 'ativo', 'etapa_censo'];
 
     protected $attributes = ['ativo' => true, 'avaliacao_conceitual' => false, 'ordem' => 0];
 

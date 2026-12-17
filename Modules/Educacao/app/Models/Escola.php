@@ -18,9 +18,9 @@ class Escola extends Model implements Auditable
 
     protected $table = 'edu_escolas';
 
-    protected $fillable = ['unidade_id', 'nome', 'codigo_inep', 'zona', 'telefone', 'email', 'diretor_id', 'ativo'];
+    protected $fillable = ['unidade_id', 'nome', 'codigo_inep', 'zona', 'telefone', 'email', 'diretor_id', 'ativo', 'dependencia_administrativa', 'situacao_funcionamento', 'localizacao_diferenciada'];
 
-    protected $attributes = ['ativo' => true, 'zona' => 'urbana'];
+    protected $attributes = ['ativo' => true, 'zona' => 'urbana', 'dependencia_administrativa' => 'municipal', 'situacao_funcionamento' => 'em_atividade', 'localizacao_diferenciada' => 'nenhuma'];
 
     protected $casts = ['ativo' => 'boolean'];
 
@@ -51,6 +51,11 @@ class Escola extends Model implements Auditable
     public function diretor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diretor_id');
+    }
+
+    public function gestores(): HasMany
+    {
+        return $this->hasMany(GestorEscolar::class);
     }
 
     public function turmas(): HasMany

@@ -22,8 +22,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Educacao\Filament\Resources\Escolas\Pages\CreateEscola;
 use Modules\Educacao\Filament\Resources\Escolas\Pages\EditEscola;
 use Modules\Educacao\Filament\Resources\Escolas\Pages\ListEscolas;
+use Modules\Educacao\Filament\Resources\Escolas\RelationManagers\GestoresRelationManager;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
+use Modules\Educacao\Support\Censo;
 use Modules\Educacao\Support\Edu;
 use UnitEnum;
 
@@ -65,6 +67,11 @@ class EscolaResource extends Resource
                     ->options(fn () => User::where('ativo', true)->orderBy('name')->pluck('name', 'id'))->searchable(),
                 Toggle::make('ativo')->default(true)->inline(false),
             ]),
+            Section::make('Censo Escolar')->columns(3)->columnSpanFull()->collapsible()->schema([
+                Select::make('dependencia_administrativa')->label('Dependência administrativa')->options(Censo::DEPENDENCIAS)->default('municipal')->required(),
+                Select::make('situacao_funcionamento')->label('Situação de funcionamento')->options(Censo::SITUACOES_FUNCIONAMENTO)->default('em_atividade')->required(),
+                Select::make('localizacao_diferenciada')->label('Localização diferenciada')->options(Censo::LOCALIZACOES_DIFERENCIADAS)->default('nenhuma')->required(),
+            ]),
             EnderecoSection::make(),
         ]);
     }
@@ -89,6 +96,11 @@ class EscolaResource extends Resource
             ->filters([SelectFilter::make('zona')->label('Localização')->options(Edu::ZONAS)])
             ->recordActions([EditAction::make()])
             ->defaultSort('nome');
+    }
+
+    public static function getRelations(): array
+    {
+        return [GestoresRelationManager::class];
     }
 
     public static function getPages(): array

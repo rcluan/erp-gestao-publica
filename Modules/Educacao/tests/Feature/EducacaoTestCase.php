@@ -10,6 +10,8 @@ use Filament\Facades\Filament;
 use Modules\Educacao\Models\Aluno;
 use Modules\Educacao\Models\AnoLetivo;
 use Modules\Educacao\Models\Escola;
+use Modules\Educacao\Models\ProfessorTurma;
+use Modules\Educacao\Models\Profissional;
 use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
 use Tests\Concerns\RecriaBanco;
@@ -42,6 +44,22 @@ abstract class EducacaoTestCase extends TestCase
 
         $this->ano = AnoLetivo::create(['ano' => 2027, 'inicio' => '2027-02-01', 'fim' => '2027-12-15']);
         $this->ano->gerarPeriodos();
+    }
+
+    /** Profissional escolar (opcionalmente ligado a um login). */
+    protected function profissional(?User $user = null, string $nome = 'Profissional Teste', array $extra = []): Profissional
+    {
+        $pessoa = Pessoa::create(['nome' => $user?->name ?? $nome]);
+
+        return Profissional::create(['pessoa_id' => $pessoa->id, 'user_id' => $user?->id, ...$extra]);
+    }
+
+    /** Atribui o usuário (via profissional) como docente da turma. */
+    protected function atribuir(Turma $turma, User $user, ?int $componenteId = null): ProfessorTurma
+    {
+        $prof = Profissional::where('user_id', $user->id)->first() ?? $this->profissional($user);
+
+        return $turma->professores()->create(['profissional_id' => $prof->id, 'componente_id' => $componenteId]);
     }
 
     protected function escola(string $nome = 'EMEF Centro'): Escola

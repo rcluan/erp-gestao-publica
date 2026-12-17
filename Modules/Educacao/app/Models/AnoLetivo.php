@@ -4,6 +4,7 @@ namespace Modules\Educacao\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Educacao\Support\Edu;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -14,12 +15,12 @@ class AnoLetivo extends Model implements Auditable
 
     protected $table = 'edu_anos_letivos';
 
-    protected $fillable = ['ano', 'inicio', 'fim', 'tipo_periodo', 'media_aprovacao', 'frequencia_minima', 'dias_letivos', 'situacao', 'pnae_valor_repassado', 'pnae_meta_agricultura_familiar'];
+    protected $fillable = ['ano', 'inicio', 'fim', 'tipo_periodo', 'media_aprovacao', 'frequencia_minima', 'dias_letivos', 'situacao', 'pnae_valor_repassado', 'pnae_meta_agricultura_familiar', 'censo_data_referencia'];
 
     protected $attributes = ['tipo_periodo' => 'bimestral', 'situacao' => 'aberto', 'media_aprovacao' => 6, 'frequencia_minima' => 75, 'dias_letivos' => 200, 'pnae_meta_agricultura_familiar' => 45];
 
     protected $casts = [
-        'inicio' => 'date', 'fim' => 'date',
+        'inicio' => 'date', 'fim' => 'date', 'censo_data_referencia' => 'date',
         'media_aprovacao' => 'decimal:2', 'frequencia_minima' => 'decimal:2',
         'pnae_valor_repassado' => 'decimal:2', 'pnae_meta_agricultura_familiar' => 'decimal:2',
     ];
@@ -41,6 +42,13 @@ class AnoLetivo extends Model implements Auditable
     }
 
     /** Divide o ano em períodos de duração igual (o usuário pode ajustar as datas depois). */
+    /** Data de referência do Censo Escolar: a informada ou a última quarta-feira de maio do ano. */
+    public function dataReferenciaCenso(): Carbon
+    {
+        return $this->censo_data_referencia
+            ?? Carbon::create($this->ano, 5, 31)->modify('last wednesday of this month')->startOfDay();
+    }
+
     public function gerarPeriodos(): void
     {
         if ($this->periodos()->exists()) {

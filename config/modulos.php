@@ -81,6 +81,7 @@ return [
                     'edu.matriculas.gerenciar' => 'Matricular, enturmar, transferir e rematricular',
                     'edu.alunos.visualizar' => 'Consultar alunos e matrículas',
                     'edu.relatorios.visualizar' => 'Emitir relatórios e ver indicadores',
+                    'edu.censo.exportar' => 'Conferir pendências e gerar o arquivo do Censo Escolar (Educacenso)',
                 ],
             ],
             'diario' => [
@@ -108,7 +109,7 @@ return [
         'perfis' => [
             'gestor_educacao' => ['rotulo' => 'Gestor(a) da educação', 'descricao' => 'Secretaria de Educação: acesso a toda a rede.', 'permissoes' => [
                 'edu.cadastros.gerenciar', 'edu.rede.todas', 'edu.turmas.gerenciar', 'edu.matriculas.gerenciar', 'edu.alunos.visualizar',
-                'edu.relatorios.visualizar', 'edu.diario.todas', 'edu.transporte.gerenciar', 'edu.alimentacao.gerenciar', 'edu.alimentacao.registrar',
+                'edu.relatorios.visualizar', 'edu.censo.exportar', 'edu.diario.todas', 'edu.transporte.gerenciar', 'edu.alimentacao.gerenciar', 'edu.alimentacao.registrar',
                 'frota.cadastros.gerenciar', 'pessoas.visualizar', 'pessoas.gerenciar', 'auditoria.visualizar',
             ]],
             'secretaria_escolar' => ['rotulo' => 'Secretaria escolar', 'descricao' => 'Escolas da própria unidade: matrículas, turmas, diário e refeições.', 'permissoes' => [

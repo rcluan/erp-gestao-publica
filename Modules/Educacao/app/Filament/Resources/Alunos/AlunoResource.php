@@ -8,6 +8,7 @@ use App\Models\Pessoa;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -123,12 +124,18 @@ class AlunoResource extends Resource
                 TextInput::make('responsavel_parentesco')->label('Parentesco')->placeholder('Mãe, pai, avó...'),
             ]),
 
+            // Deficiência é dado da pessoa (cadastro único); na edição, ajusta-se aqui mesmo
+            Section::make('Deficiência, TEA e altas habilidades')->columns(3)->columnSpanFull()->visibleOn('edit')
+                ->relationship('pessoa')->schema([
+                    Toggle::make('possui_deficiencia')->label('Possui')->inline(false)->live(),
+                    CheckboxList::make('deficiencias')->label('Tipos')->options(Pessoa::DEFICIENCIAS)->columns(3)->columnSpan(2)
+                        ->visible(fn (Get $get) => (bool) $get('possui_deficiencia')),
+                ]),
+
             Section::make('Informações escolares')->columns(3)->columnSpanFull()->schema([
                 TextInput::make('codigo_inep')->label('ID INEP do aluno')->maxLength(12)->unique(ignoreRecord: true),
                 Toggle::make('beneficiario_bolsa_familia')->label('Beneficiário do Bolsa Família')->inline(false),
                 Toggle::make('necessita_atendimento_especializado')->label('Atendimento educacional especializado (AEE)')->inline(false)->live(),
-                TextInput::make('tipo_deficiencia')->label('Deficiência / TEA / altas habilidades')->columnSpanFull()
-                    ->visible(fn (Get $get) => $get('necessita_atendimento_especializado')),
                 Textarea::make('restricoes_alimentares')->label('Restrições alimentares / alergias')->columnSpanFull()
                     ->helperText('Visível para a alimentação escolar.'),
                 Textarea::make('observacoes')->label('Observações')->columnSpanFull(),
@@ -161,7 +168,8 @@ class AlunoResource extends Resource
                 TextEntry::make('matriculaAtual.codigo')->label('Matrícula')->placeholder('—'),
                 IconEntry::make('beneficiario_bolsa_familia')->label('Bolsa Família')->boolean(),
                 IconEntry::make('necessita_atendimento_especializado')->label('AEE')->boolean(),
-                TextEntry::make('tipo_deficiencia')->label('Deficiência')->placeholder('—'),
+                TextEntry::make('pessoa.deficiencias')->label('Deficiência / TEA / AH')->placeholder('—')
+                    ->formatStateUsing(fn ($state) => Pessoa::DEFICIENCIAS[$state] ?? $state)->listWithLineBreaks(),
                 TextEntry::make('restricoes_alimentares')->label('Restrições alimentares')->placeholder('—'),
             ]),
         ]);
