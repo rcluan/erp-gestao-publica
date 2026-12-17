@@ -226,13 +226,13 @@ class DocumentosEscolares
 
     public function listaRota(Rota $rota): Response
     {
-        $rota->load(['veiculo', 'motorista', 'escolas', 'anoLetivo']);
+        $rota->load(['veiculo', 'motorista', 'escolas', 'escolar.anoLetivo']);
         $alunos = $rota->alunosAtivos()->with(['matricula.aluno.pessoa', 'matricula.aluno.responsavel', 'matricula.escola', 'matricula.turma'])->get()
             ->sortBy(fn ($a) => [mb_strtolower((string) $a->ponto_embarque), mb_strtolower($a->matricula->aluno->nome())])->values();
 
         return $this->emissor->pdf('educacao::documentos.lista-rota', ['rota' => $rota, 'alunos' => $alunos],
             "Rota {$rota->codigo} — {$rota->nome}", [
-                'cabecalho' => ['Transporte escolar', 'Ano letivo '.$rota->anoLetivo->ano.' · Turno '.mb_strtolower(Edu::TURNOS[$rota->turno] ?? $rota->turno)],
+                'cabecalho' => ['Transporte escolar', 'Ano letivo '.$rota->escolar->anoLetivo->ano.' · Turno '.mb_strtolower(Edu::TURNOS[$rota->turno] ?? $rota->turno)],
                 'arquivo' => 'rota-'.$rota->codigo,
             ]);
     }
@@ -241,8 +241,8 @@ class DocumentosEscolares
     public function transporte(User $user): Response
     {
         $ano = AnoLetivo::corrente();
-        $rotas = Rota::with(['veiculo', 'motorista', 'escolas'])->withCount('alunosAtivos')
-            ->where('ano_letivo_id', $ano?->id)->where('ativo', true)->orderBy('codigo')->get();
+        $rotas = Rota::with(['veiculo', 'motorista', 'escolas', 'escolar'])->withCount('alunosAtivos')
+            ->doAno($ano)->where('ativo', true)->orderBy('codigo')->get();
 
         $transportados = Matricula::where('ano_letivo_id', $ano?->id)->where('situacao', 'cursando')->whereHas('rotas')
             ->with(['aluno.pessoa.endereco', 'aluno.pessoa.familia.endereco'])->get();

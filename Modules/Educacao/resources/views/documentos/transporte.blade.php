@@ -17,7 +17,7 @@
     <tbody>
     @forelse ($rotas as $r)
         <tr>
-            <td>{{ $r->codigo }}</td><td>{{ $r->nome }}</td><td>{{ Edu::TURNOS[$r->turno] ?? $r->turno }}</td><td>{{ Edu::ZONAS[$r->zona] ?? $r->zona }}</td>
+            <td>{{ $r->codigo }}</td><td>{{ $r->nome }}</td><td>{{ Edu::TURNOS[$r->turno] ?? $r->turno }}</td><td>{{ Edu::ZONAS[$r->escolar?->zona] ?? $r->escolar?->zona }}</td>
             <td>{{ $r->escolas->pluck('nome')->implode('; ') }}</td>
             <td>{{ $r->veiculo?->placa ?? '—' }}</td><td>{{ $r->motorista?->nome ?? '—' }}</td>
             <td class="c {{ $r->veiculo && $r->alunos_ativos_count > $r->capacidade() ? 'alerta' : '' }}">{{ $r->alunos_ativos_count }}</td>

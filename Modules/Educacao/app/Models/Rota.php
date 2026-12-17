@@ -2,48 +2,39 @@
 
 namespace Modules\Educacao\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use OwenIt\Auditing\Auditable as AuditableTrait;
-use OwenIt\Auditing\Contracts\Auditable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Frota\Models\Rota as RotaDaFrota;
 
-class Rota extends Model implements Auditable
+/**
+ * Rota escolar: rota da frota com finalidade "escolar" + extensão edu_rotas (ano letivo,
+ * zona, poder público) + escolas atendidas e alunos. Crie com TransporteEscolar::criarRota().
+ */
+class Rota extends RotaDaFrota
 {
-    use AuditableTrait;
+    public const FINALIDADE = 'escolar';
 
-    protected $table = 'edu_rotas';
-
-    protected $fillable = ['ano_letivo_id', 'codigo', 'nome', 'turno', 'zona', 'poder_publico', 'veiculo_id', 'motorista_id', 'km_diario', 'saida_prevista', 'itinerario', 'ativo'];
-
-    protected $attributes = ['zona' => 'rural', 'poder_publico' => 'municipal', 'ativo' => true];
-
-    protected $casts = ['ativo' => 'boolean', 'km_diario' => 'decimal:1'];
-
-    public function anoLetivo(): BelongsTo
+    protected static function booted(): void
     {
-        return $this->belongsTo(AnoLetivo::class);
+        static::addGlobalScope('escolar', fn (Builder $query) => $query->where('frota_rotas.finalidade', self::FINALIDADE));
+        static::creating(fn (Rota $rota) => $rota->finalidade = self::FINALIDADE);
     }
 
-    public function veiculo(): BelongsTo
+    public function escolar(): HasOne
     {
-        return $this->belongsTo(Veiculo::class)->withTrashed();
-    }
-
-    public function motorista(): BelongsTo
-    {
-        return $this->belongsTo(Motorista::class)->withTrashed();
+        return $this->hasOne(RotaEscolar::class, 'rota_id');
     }
 
     public function escolas(): BelongsToMany
     {
-        return $this->belongsToMany(Escola::class, 'edu_rota_escola');
+        return $this->belongsToMany(Escola::class, 'edu_rota_escola', 'rota_id');
     }
 
     public function alunos(): HasMany
     {
-        return $this->hasMany(RotaAluno::class);
+        return $this->hasMany(RotaAluno::class, 'rota_id');
     }
 
     /** Alunos transportados com matrícula ativa. */
@@ -52,13 +43,15 @@ class Rota extends Model implements Auditable
         return $this->alunos()->whereHas('matricula', fn ($q) => $q->where('situacao', 'cursando'));
     }
 
-    public function capacidade(): int
+    public function scopeDoAno(Builder $query, AnoLetivo|int|null $ano): Builder
     {
-        return (int) ($this->veiculo?->capacidade ?? 0);
+        $id = $ano instanceof AnoLetivo ? $ano->id : $ano;
+
+        return $query->whereHas('escolar', fn ($q) => $q->where('ano_letivo_id', $id));
     }
 
-    public function rotulo(): string
+    public function anoLetivoId(): ?int
     {
-        return "{$this->codigo} — {$this->nome}";
+        return $this->escolar?->ano_letivo_id;
     }
 }

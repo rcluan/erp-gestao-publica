@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Educacao\Filament\Resources\Motoristas\Pages;
+namespace Modules\Frota\Filament\Resources\Motoristas\Pages;
 
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
-use Modules\Educacao\Filament\Resources\Motoristas\MotoristaResource;
+use Modules\Frota\Filament\Resources\Motoristas\MotoristaResource;
 
 class ManageMotoristas extends ManageRecords
 {

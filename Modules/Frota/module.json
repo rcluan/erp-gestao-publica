@@ -1,0 +1,11 @@
+{
+    "name": "Frota",
+    "alias": "frota",
+    "description": "Gestão de frota compartilhada entre secretarias: veículos, condutores, rotas e viagens. Base do transporte escolar (Educação) e, no futuro, do transporte de pacientes (Saúde).",
+    "keywords": ["frota", "veiculos", "condutores", "rotas", "viagens"],
+    "priority": 10,
+    "providers": [
+        "Modules\\Frota\\Providers\\FrotaServiceProvider"
+    ],
+    "files": []
+}

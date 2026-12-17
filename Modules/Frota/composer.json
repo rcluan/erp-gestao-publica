@@ -1,0 +1,22 @@
+{
+    "name": "gestao-publica/frota",
+    "description": "Módulo Gestão de Frota",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Frota\\": "app/",
+            "Modules\\Frota\\Database\\Factories\\": "database/factories/",
+            "Modules\\Frota\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Frota\\Tests\\": "tests/"
+        }
+    }
+}

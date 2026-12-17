@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Educacao\Filament\Resources\Veiculos\Pages;
+namespace Modules\Frota\Filament\Resources\Veiculos\Pages;
 
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
-use Modules\Educacao\Filament\Resources\Veiculos\VeiculoResource;
+use Modules\Frota\Filament\Resources\Veiculos\VeiculoResource;
 
 class ManageVeiculos extends ManageRecords
 {

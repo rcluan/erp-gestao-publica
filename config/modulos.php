@@ -10,7 +10,9 @@
 |
 | recursos (funcionalidades) => cada uma com:
 |   nome, obrigatorio (sempre incluída quando o módulo é licenciado),
-|   permissoes: nome => descrição (as permissões só valem com a funcionalidade licenciada).
+|   permissoes: nome => descrição (as permissões só valem com a funcionalidade licenciada),
+|   inclui: funcionalidades de OUTROS módulos liberadas junto (ex.: o transporte escolar
+|           inclui os cadastros da frota, sem exigir a licença do módulo Frota).
 |
 | perfis => perfis padrão criados UMA vez em cada órgão; depois o órgão os edita livremente.
 */
@@ -90,8 +92,9 @@ return [
             ],
             'transporte' => [
                 'nome' => 'Transporte escolar',
+                'inclui' => ['frota.cadastros'],
                 'permissoes' => [
-                    'edu.transporte.gerenciar' => 'Gerenciar veículos, condutores e rotas',
+                    'edu.transporte.gerenciar' => 'Gerenciar rotas escolares e alunos transportados',
                 ],
             ],
             'alimentacao' => [
@@ -106,7 +109,7 @@ return [
             'gestor_educacao' => ['rotulo' => 'Gestor(a) da educação', 'descricao' => 'Secretaria de Educação: acesso a toda a rede.', 'permissoes' => [
                 'edu.cadastros.gerenciar', 'edu.rede.todas', 'edu.turmas.gerenciar', 'edu.matriculas.gerenciar', 'edu.alunos.visualizar',
                 'edu.relatorios.visualizar', 'edu.diario.todas', 'edu.transporte.gerenciar', 'edu.alimentacao.gerenciar', 'edu.alimentacao.registrar',
-                'pessoas.visualizar', 'pessoas.gerenciar', 'auditoria.visualizar',
+                'frota.cadastros.gerenciar', 'pessoas.visualizar', 'pessoas.gerenciar', 'auditoria.visualizar',
             ]],
             'secretaria_escolar' => ['rotulo' => 'Secretaria escolar', 'descricao' => 'Escolas da própria unidade: matrículas, turmas, diário e refeições.', 'permissoes' => [
                 'edu.turmas.gerenciar', 'edu.matriculas.gerenciar', 'edu.alunos.visualizar', 'edu.diario.todas',
@@ -116,8 +119,37 @@ return [
             'nutricionista' => ['rotulo' => 'Nutricionista (RT do PNAE)', 'descricao' => 'Alimentação escolar em toda a rede.', 'permissoes' => [
                 'edu.alimentacao.gerenciar', 'edu.alimentacao.registrar', 'edu.alunos.visualizar', 'edu.rede.todas',
             ]],
-            'gestor_transporte' => ['rotulo' => 'Gestor(a) do transporte', 'descricao' => 'Frota, condutores e rotas.', 'permissoes' => [
-                'edu.transporte.gerenciar', 'edu.alunos.visualizar', 'edu.rede.todas',
+            'gestor_transporte' => ['rotulo' => 'Gestor(a) do transporte escolar', 'descricao' => 'Veículos, condutores e rotas escolares.', 'permissoes' => [
+                'edu.transporte.gerenciar', 'frota.cadastros.gerenciar', 'edu.alunos.visualizar', 'edu.rede.todas',
+            ]],
+        ],
+    ],
+
+    'frota' => [
+        'nome' => 'Gestão de Frota (veículos, condutores, rotas e viagens)',
+        'area' => 'Administração',
+        'pacote' => 'Frota',
+        'recursos' => [
+            'cadastros' => [
+                'nome' => 'Veículos e condutores',
+                'obrigatorio' => true,
+                'permissoes' => [
+                    'frota.cadastros.gerenciar' => 'Gerenciar veículos e condutores',
+                ],
+            ],
+            'rotas' => [
+                'nome' => 'Rotas e viagens de todas as secretarias',
+                'obrigatorio' => true,
+                'permissoes' => [
+                    'frota.rotas.gerenciar' => 'Gerenciar rotas recorrentes (exceto as gerenciadas por outro módulo)',
+                    'frota.viagens.gerenciar' => 'Agendar e concluir viagens',
+                    'frota.visualizar' => 'Consultar a frota, rotas e viagens',
+                ],
+            ],
+        ],
+        'perfis' => [
+            'gestor_frota' => ['rotulo' => 'Gestor(a) da frota', 'descricao' => 'Veículos, condutores, rotas e viagens de todas as secretarias.', 'permissoes' => [
+                'frota.cadastros.gerenciar', 'frota.rotas.gerenciar', 'frota.viagens.gerenciar', 'frota.visualizar',
             ]],
         ],
     ],

@@ -18,12 +18,11 @@ use Modules\Educacao\Models\Escola;
 use Modules\Educacao\Models\Fornecedor;
 use Modules\Educacao\Models\Genero;
 use Modules\Educacao\Models\Matricula;
-use Modules\Educacao\Models\Motorista;
 use Modules\Educacao\Models\Refeicao;
-use Modules\Educacao\Models\Rota;
 use Modules\Educacao\Models\Serie;
 use Modules\Educacao\Models\Turma;
-use Modules\Educacao\Models\Veiculo;
+use Modules\Frota\Models\Motorista;
+use Modules\Frota\Models\Veiculo;
 
 /** Dados fictícios de educação para o órgão de demonstração (PoC). Roda no schema do tenant. */
 class EducacaoDemoSeeder extends Seeder
@@ -92,17 +91,16 @@ class EducacaoDemoSeeder extends Seeder
 
     private function transporte(AnoLetivo $ano, Escola $rural, Escola $central): void
     {
-        $onibus = Veiculo::create(['placa' => 'QRS1A23', 'descricao' => 'Marcopolo Volare W9 (Caminho da Escola)', 'tipo' => 'microonibus', 'capacidade' => 29, 'ano_fabricacao' => 2021, 'acessivel' => true, 'vistoria_validade' => now()->addMonths(4)]);
-        $van = Veiculo::create(['placa' => 'PXT4B56', 'descricao' => 'Renault Master', 'tipo' => 'van', 'capacidade' => 15, 'ano_fabricacao' => 2017, 'propriedade' => 'terceirizado', 'empresa' => 'Transportes Sertão Ltda.', 'vistoria_validade' => now()->subDays(10)]);
-        $joao = Motorista::create(['nome' => 'José Ribamar Alves', 'telefone' => '(88) 99999-1111', 'cnh_categoria' => 'D', 'cnh_validade' => now()->addYears(2), 'curso_validade' => now()->addYear()]);
-        $antonio = Motorista::create(['nome' => 'Antônio Carlos Lima', 'telefone' => '(88) 99999-2222', 'cnh_categoria' => 'D', 'cnh_validade' => now()->addYear(), 'curso_validade' => now()->subMonths(2)]);
-
-        $r1 = Rota::create(['ano_letivo_id' => $ano->id, 'codigo' => 'R01', 'nome' => 'Sítio Boa Vista — Riacho Fundo', 'turno' => 'matutino', 'zona' => 'rural', 'veiculo_id' => $onibus->id, 'motorista_id' => $joao->id, 'km_diario' => 46, 'saida_prevista' => '06:10', 'itinerario' => "Riacho Fundo (06:10)\nVila São José (06:25)\nEMEIEF Sítio Boa Vista (06:50)"]);
-        $r1->escolas()->attach([$rural->id]);
-        $r2 = Rota::create(['ano_letivo_id' => $ano->id, 'codigo' => 'R02', 'nome' => 'Assentamento Esperança — Sede', 'turno' => 'vespertino', 'zona' => 'rural', 'veiculo_id' => $van->id, 'motorista_id' => $antonio->id, 'km_diario' => 62, 'saida_prevista' => '11:30']);
-        $r2->escolas()->attach([$central->id]);
+        $semed = Unidade::where('sigla', 'SEMED')->value('id');
+        $onibus = Veiculo::create(['placa' => 'QRS1A23', 'descricao' => 'Marcopolo Volare W9 (Caminho da Escola)', 'tipo' => 'microonibus', 'capacidade' => 29, 'ano_fabricacao' => 2021, 'acessivel' => true, 'vistoria_validade' => now()->addMonths(4), 'unidade_id' => $semed]);
+        $van = Veiculo::create(['placa' => 'PXT4B56', 'descricao' => 'Renault Master', 'tipo' => 'van', 'capacidade' => 15, 'ano_fabricacao' => 2017, 'propriedade' => 'terceirizado', 'empresa' => 'Transportes Sertão Ltda.', 'vistoria_validade' => now()->subDays(10), 'unidade_id' => $semed]);
+        $joao = Motorista::create(['nome' => 'José Ribamar Alves', 'telefone' => '(88) 99999-1111', 'cnh_categoria' => 'D', 'cnh_validade' => now()->addYears(2), 'curso_escolar_validade' => now()->addYear()]);
+        $antonio = Motorista::create(['nome' => 'Antônio Carlos Lima', 'telefone' => '(88) 99999-2222', 'vinculo' => 'terceirizado', 'cnh_categoria' => 'D', 'cnh_validade' => now()->addYear(), 'curso_escolar_validade' => now()->subMonths(2)]);
 
         $servico = app(TransporteEscolar::class);
+        $r1 = $servico->criarRota(['ano_letivo_id' => $ano->id, 'codigo' => 'R01', 'nome' => 'Sítio Boa Vista — Riacho Fundo', 'turno' => 'matutino', 'zona' => 'rural', 'unidade_id' => $semed, 'dias_semana' => [1, 2, 3, 4, 5], 'veiculo_id' => $onibus->id, 'motorista_id' => $joao->id, 'km_diario' => 46, 'saida_prevista' => '06:10', 'itinerario' => "Riacho Fundo (06:10)\nVila São José (06:25)\nEMEIEF Sítio Boa Vista (06:50)", 'escolas' => [$rural->id]]);
+        $r2 = $servico->criarRota(['ano_letivo_id' => $ano->id, 'codigo' => 'R02', 'nome' => 'Assentamento Esperança — Sede', 'turno' => 'vespertino', 'zona' => 'rural', 'unidade_id' => $semed, 'dias_semana' => [1, 2, 3, 4, 5], 'veiculo_id' => $van->id, 'motorista_id' => $antonio->id, 'km_diario' => 62, 'saida_prevista' => '11:30', 'escolas' => [$central->id]]);
+
         foreach (Matricula::where('escola_id', $rural->id)->where('utiliza_transporte', true)->where('situacao', 'cursando')->get() as $i => $m) {
             $servico->vincular($r1, $m, $i % 2 ? 'Vila São José' : 'Riacho Fundo');
             $m->aluno->pessoa->endereco()->firstOrCreate([], ['logradouro' => $i % 2 ? 'Vila São José' : 'Sítio Riacho Fundo', 'bairro' => 'Zona Rural', 'zona' => 'rural']);

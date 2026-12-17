@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Perfis;
 use App\Filament\App\Resources\Perfis\Pages\CreatePerfil;
 use App\Filament\App\Resources\Perfis\Pages\EditPerfil;
 use App\Filament\App\Resources\Perfis\Pages\ListPerfis;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\Perfil;
 use App\Support\Modulos\Modulos;
 use BackedEnum;
@@ -29,6 +30,8 @@ use UnitEnum;
 /** Perfis de acesso do órgão: permissões agrupadas por módulo e funcionalidade contratada. */
 class PerfilResource extends Resource
 {
+    use RotuloEmPortugues;
+
     protected static ?string $model = Perfil::class;
 
     protected static ?string $slug = 'perfis';
@@ -36,17 +39,6 @@ class PerfilResource extends Resource
     protected static ?string $modelLabel = 'perfil de acesso';
 
     protected static ?string $pluralModelLabel = 'perfis de acesso';
-
-    // Filament capitaliza cada palavra ("Perfis De Acesso"); em português só a primeira.
-    public static function getTitleCaseModelLabel(): string
-    {
-        return ucfirst(static::getModelLabel());
-    }
-
-    public static function getTitleCasePluralModelLabel(): string
-    {
-        return ucfirst(static::getPluralModelLabel());
-    }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
@@ -77,7 +69,7 @@ class PerfilResource extends Resource
     private static function gruposDePermissoes(): array
     {
         return collect(Modulos::catalogo())
-            ->filter(fn ($m, $modulo) => Modulos::habilitado($modulo) && ($m['recursos'] ?? []) !== [])
+            ->filter(fn ($m, $modulo) => Modulos::emUso($modulo) && ($m['recursos'] ?? []) !== [])
             ->map(fn ($m, $modulo) => Section::make($m['nome'])->collapsible()->columnSpanFull()
                 ->visible(fn (?Perfil $record) => ! ($record?->protegido() ?? false))
                 ->schema(collect($m['recursos'])

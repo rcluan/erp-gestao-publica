@@ -89,7 +89,7 @@ class AlunosRotaRelationManager extends RelationManager
     private function matriculasDisponiveis()
     {
         return Matricula::with(['aluno.pessoa', 'escola'])
-            ->where('situacao', 'cursando')->where('ano_letivo_id', $this->rota()->ano_letivo_id)
+            ->where('situacao', 'cursando')->where('ano_letivo_id', $this->rota()->anoLetivoId())
             ->whereIn('escola_id', $this->rota()->escolas()->select('edu_escolas.id'))
             ->whereNotIn('id', $this->rota()->alunos()->select('matricula_id'));
     }

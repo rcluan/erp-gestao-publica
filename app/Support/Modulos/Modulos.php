@@ -66,8 +66,11 @@ class Modulos
         }
 
         $tenant = tenant();
-        if (! $tenant instanceof Tenant || ! $tenant->ativo || ! $tenant->temModulo($modulo)) {
+        if (! $tenant instanceof Tenant || ! $tenant->ativo) {
             return false;
+        }
+        if (! $tenant->temModulo($modulo)) {
+            return $recurso !== null && static::incluidoPorOutraLicenca("{$modulo}.{$recurso}");
         }
         if ($recurso === null) {
             return true;
@@ -79,6 +82,37 @@ class Modulos
         }
 
         return ($definicao['obrigatorio'] ?? false) || $tenant->temRecurso($modulo, $recurso);
+    }
+
+    /** O órgão usa alguma parte do módulo (licença própria ou funcionalidade incluída por outro módulo)? */
+    public static function emUso(string $modulo): bool
+    {
+        return static::habilitado($modulo)
+            || collect(static::recursos($modulo))->keys()->contains(fn ($r) => static::habilitado("{$modulo}.{$r}"));
+    }
+
+    /** Alguma funcionalidade licenciada de outro módulo "inclui" esta? (ex.: educacao.transporte → frota.cadastros) */
+    private static function incluidoPorOutraLicenca(string $chave): bool
+    {
+        static $avaliando = [];
+        if (isset($avaliando[$chave])) {
+            return false; // evita ciclo de inclusões
+        }
+        $avaliando[$chave] = true;
+
+        try {
+            foreach (static::catalogo() as $modulo => $m) {
+                foreach ($m['recursos'] ?? [] as $recurso => $r) {
+                    if (in_array($chave, $r['inclui'] ?? [], true) && static::habilitado("{$modulo}.{$recurso}")) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        } finally {
+            unset($avaliando[$chave]);
+        }
     }
 
     /** A permissão pertence a uma funcionalidade licenciada? (permissões fora do catálogo: sim) */

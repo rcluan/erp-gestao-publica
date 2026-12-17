@@ -25,7 +25,7 @@ class PaginasEducacaoTest extends EducacaoTestCase
             '/app/alunos', '/app/alunos/create', "/app/alunos/{$aluno->id}", "/app/alunos/{$aluno->id}/edit",
             '/app/matriculas', '/app/matriculas/create', "/app/matriculas/{$m->id}",
             '/app/educacao/diario', '/app/educacao/notas', '/app/educacao/relatorios', '/app',
-            '/app/rotas', '/app/rotas/create', '/app/veiculos', '/app/motoristas', '/app/cardapios', '/app/cardapios/create',
+            '/app/rotas-escolares', '/app/rotas-escolares/create', '/app/frota/veiculos', '/app/frota/condutores', '/app/cardapios', '/app/cardapios/create',
             '/app/estoque', '/app/generos', '/app/fornecedores', '/app/refeicoes',
         ];
 

@@ -58,14 +58,6 @@ final class Edu
     }
 
     /** Tipos de veículo (categorias do Educacenso). */
-    public const TIPOS_VEICULO = [
-        'onibus' => 'Ônibus', 'microonibus' => 'Micro-ônibus', 'van' => 'Van / Kombi',
-        'bicicleta' => 'Bicicleta', 'tracao_animal' => 'Tração animal', 'outro_rodoviario' => 'Outro rodoviário',
-        'embarcacao' => 'Embarcação', 'outro' => 'Outro',
-    ];
-
-    public const PROPRIEDADES_VEICULO = ['proprio' => 'Próprio (frota municipal)', 'terceirizado' => 'Terceirizado / contratado'];
-
     public const PODER_PUBLICO = ['municipal' => 'Municipal', 'estadual' => 'Estadual'];
 
     public const REFEICOES = [
