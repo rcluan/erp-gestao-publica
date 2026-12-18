@@ -47,7 +47,7 @@ Em **Educação · Configuração → Anos letivos**, defina para cada ano:
 - a divisão do ano (bimestral, trimestral ou semestral). Os períodos são criados automaticamente;
 - a **média para aprovação** (padrão 6,0) e a **frequência mínima** (padrão 75%, LDB art. 24, VI);
 - a **data de referência do Censo** (a última quarta-feira de maio);
-- para o PNAE, o valor repassado pelo FNDE no exercício e o mínimo de compras da agricultura familiar (%).
+- para o PNAE, o valor repassado pelo FNDE no exercício e o mínimo de compras da agricultura familiar (padrão 45%).
 
 A situação do ano passa de *Em planejamento* para *Aberto* e, ao final, *Encerrado*. Com o ano encerrado, não é mais possível lançar frequência, notas ou matrículas nele. O botão **Encerrar ano letivo** só funciona quando nenhuma matrícula está *Cursando*, ou seja, depois de fechado o resultado final de todas as turmas (ver [5.5](#55-diário-de-classe)).
 
@@ -254,7 +254,7 @@ Em **Cardápios**, a nutricionista monta o cardápio com nome, vigência (iníci
 ### Gêneros e fornecedores
 
 - **Gêneros alimentícios**: nome, categoria e unidade (kg, litro, unidade, pacote, caixa, dúzia, lata).
-- **Fornecedores**: marque **Agricultura familiar / empreendedor familiar rural** quando for o caso. As compras desses fornecedores alimentam o indicador do PNAE, comparado com o mínimo definido no ano letivo (a Lei 11.947/2009, art. 14, exige ao menos 30% do repasse do FNDE).
+- **Fornecedores**: marque **Agricultura familiar / empreendedor familiar rural** quando for o caso. As compras desses fornecedores alimentam o indicador do PNAE, comparado com o mínimo definido no ano letivo (padrão de 45% do repasse do FNDE, conforme a Lei 11.947/2009, art. 14, com a redação da Lei 15.226/2025).
 
 ![Gêneros alimentícios](img/edu-generos.png)
 
