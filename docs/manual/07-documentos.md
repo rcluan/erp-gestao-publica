@@ -18,6 +18,7 @@ Há dois tipos de documento:
 | | Relação de alunos, mapa de frequência e demais relatórios | Consulta | Turma, **Relatórios** ([5.6](05-educacao.md#56-relatórios)) |
 | | Lista da rota escolar, cardápio, posição de estoque | Consulta | Rotas escolares, Cardápios, Estoque |
 | Assistência Social | Encaminhamento (ofício para a rede) | Oficial | Encaminhamentos → **Ofício** |
+| | Recibo de benefício eventual | Oficial | Benefícios eventuais → **Recibo** |
 | | Prontuário SUAS | Consulta (sigiloso) | Prontuário → **Imprimir** |
 | | Frequência mensal e relação de participantes do SCFV | Consulta | Grupo do SCFV → **Imprimir** |
 

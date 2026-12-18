@@ -9,7 +9,8 @@ Módulo para CRAS, CREAS e Centro POP. Ele cobre:
 - acompanhamento familiar PAIF e PAEFI;
 - violações de direitos;
 - medidas socioeducativas em meio aberto (LA e PSC);
-- Serviço de Convivência e Fortalecimento de Vínculos (SCFV): grupos, inscrições, público prioritário e frequência.
+- Serviço de Convivência e Fortalecimento de Vínculos (SCFV): grupos, inscrições, público prioritário e frequência;
+- benefícios eventuais: tipos da lei municipal, solicitação, parecer técnico, concessão e entrega com recibo.
 
 Todas as telas ficam no grupo **Assistência Social** do menu.
 
@@ -19,10 +20,10 @@ Todas as telas ficam no grupo **Assistência Social** do menu.
 
 | Perfil | Para quem | O que pode |
 |---|---|---|
-| Técnico(a) de referência (SUAS) | Assistentes sociais e psicólogos(as) do CRAS/CREAS | Abrir e atualizar prontuários, registrar atendimentos, encaminhamentos e visitas, acompanhar famílias e ler os relatos da própria unidade |
-| Recepção / cadastro (SUAS) | Recepcionistas, cadastradores(as) | Registrar acolhidas, agendar visitas e cadastrar pessoas e famílias. **Não** abre prontuários nem lê relatos |
-| Coordenação de unidade (SUAS) | Coordenação do CRAS/CREAS | O mesmo da equipe técnica, mais os indicadores da unidade |
-| Gestão da assistência social | Secretaria, vigilância socioassistencial | Toda a rede, territórios, indicadores e grupos do SCFV. **Não** lê relatos sigilosos |
+| Técnico(a) de referência (SUAS) | Assistentes sociais e psicólogos(as) do CRAS/CREAS | Abrir e atualizar prontuários, registrar atendimentos, encaminhamentos e visitas, acompanhar famílias e ler os relatos da própria unidade. Nos benefícios eventuais: solicita, dá o parecer técnico e registra a entrega |
+| Recepção / cadastro (SUAS) | Recepcionistas, cadastradores(as) | Registrar acolhidas, agendar visitas e cadastrar pessoas e famílias. Nos benefícios eventuais: solicita e registra a entrega. **Não** abre prontuários, lê relatos nem dá parecer |
+| Coordenação de unidade (SUAS) | Coordenação do CRAS/CREAS | O mesmo da equipe técnica, mais os indicadores da unidade e todas as etapas dos benefícios eventuais, inclusive deferir e indeferir |
+| Gestão da assistência social | Secretaria, vigilância socioassistencial | Toda a rede, territórios, indicadores, grupos do SCFV e tipos de benefício eventual. Defere e indefere os benefícios. **Não** lê relatos sigilosos |
 | Orientador(a) social (SCFV) | Orientadores(as) sociais, inclusive de OSC parceira | Só os grupos do SCFV que conduz e os da sua unidade: registra encontros e chamada. **Não** abre prontuários nem vê as situações prioritárias |
 
 Os perfis podem ser ajustados pelo administrador do órgão (ver [Administração do órgão](03-administracao.md#33-perfis-de-acesso)).
@@ -31,6 +32,7 @@ Regras de sigilo, aplicadas pelo sistema (dado pessoal sensível, LGPD art. 11):
 
 - Cada usuário vê apenas os registros das **unidades às quais está vinculado** (lotação e unidades adicionais no cadastro do usuário). Só a permissão "Acessar todas as unidades da rede" amplia isso.
 - O **relato** dos atendimentos e das violações é gravado **cifrado** no banco de dados. Ele não aparece na trilha de auditoria. Só o lê quem o escreveu e a equipe técnica da unidade onde foi registrado. Para os demais, o atendimento aparece na lista, mas o relato fica oculto ("Relato restrito à equipe da unidade de origem").
+- A **situação que motiva o pedido** de benefício eventual e o **parecer técnico** também são gravados cifrados e ficam fora da trilha de auditoria. Só leem quem participa de alguma etapa do fluxo, nas unidades que pode ver.
 - Toda **abertura e impressão** de prontuário é registrada (quem, quando, de qual IP). O registro aparece na aba **Registro de acessos** do prontuário.
 - Um CREAS que acompanha uma família no PAEFI passa a ver o prontuário dela, mesmo que a unidade de referência seja um CRAS.
 
@@ -80,6 +82,7 @@ Na parte de baixo ficam as abas:
 - **Atendimentos**, **Encaminhamentos** e **Visitas domiciliares**: o histórico da família, inclusive o anterior à abertura do prontuário.
 - **Violações de direitos** e **Medidas socioeducativas**.
 - **SCFV**: os membros da família nos grupos de convivência, com a frequência (ver [4.11](#411-serviço-de-convivência-scfv)).
+- **Benefícios eventuais**: os pedidos de qualquer membro da família e a situação de cada um (ver [4.12](#412-benefícios-eventuais)). Só para quem participa do fluxo do benefício.
 - **Registro de acessos**: quem leu ou imprimiu o prontuário. Visível para quem gerencia prontuários.
 
 Botões do topo:
@@ -235,7 +238,8 @@ No **Painel de Controle**, a equipe vê os indicadores do mês:
 - famílias em acompanhamento (PAIF, PAEFI, MSE);
 - encaminhamentos aguardando retorno;
 - visitas dos próximos 7 dias;
-- com o SCFV contratado, participantes e vagas dos grupos e o público prioritário em relação à meta de 50% da capacidade.
+- com o SCFV contratado, participantes e vagas dos grupos e o público prioritário em relação à meta de 50% da capacidade;
+- com os benefícios eventuais contratados, os pedidos em andamento (em análise e a entregar) e o que foi concedido no mês.
 
 Com o diário de classe da **Educação** contratado, o painel também lista os **alunos do Bolsa Família com frequência abaixo do mínimo**, que estão em risco de descumprir a condicionalidade. Cada unidade vê as famílias que referencia, ou as do seu território quando a família ainda não tem prontuário. Os atalhos são:
 
@@ -309,3 +313,72 @@ O(a) orientador(a) social registra os encontros dos grupos que conduz, mesmo que
 - **Relação de participantes (SISC)**: nome, nascimento, NIS, CPF, data e forma de acesso, situações prioritárias e comprovação, para conferência e lançamento no SISC. Só para quem gerencia o SCFV.
 
 ![Frequência mensal do grupo](img/pdf-social-scfv-frequencia.png)
+
+## 4.12 Benefícios eventuais
+
+Os benefícios eventuais (LOAS, art. 22, e Decreto 6.307/2007) são prestações temporárias para famílias em vulnerabilidade. A lei prevê quatro modalidades: **natalidade**, **funeral**, **vulnerabilidade temporária** e **calamidade pública**. Cada município define em lei os seus tipos, valores e limites, por isso o sistema deixa isso em cadastro. É uma funcionalidade licenciada à parte.
+
+O estoque de bens (cestas, enxovais) **não** é controlado aqui: o pedido registra o item concedido, e a baixa no estoque virá com o módulo Almoxarifado.
+
+### Tipos de benefício
+
+Em **Assistência Social → Tipos de benefício** (perfil de gestão), cadastre o que a lei municipal institui:
+
+- nome, **modalidade** e **forma de concessão**: bem de consumo, serviço ou pecuniário (em dinheiro);
+- base legal (lei ou decreto municipal) e documentos exigidos;
+- **valor máximo**, se a lei fixa teto;
+- **limite por família**: quantas concessões no período, em meses (ex.: 3 cestas básicas a cada 12 meses).
+
+Em vez de excluir um tipo, desmarque **Em vigor**: o histórico das concessões é mantido e novos pedidos deixam de aceitá-lo.
+
+![Tipos de benefício](img/social-beneficio-tipos.png)
+
+### Fluxo
+
+Cada pedido passa por etapas, e cada etapa exige uma permissão própria:
+
+1. **Solicitação**: recepção, técnica ou coordenação.
+2. **Parecer técnico**: favorável ou desfavorável, com fundamentação. Técnica ou coordenação. Enquanto não há decisão, o parecer pode ser refeito.
+3. **Decisão**: **Deferir** ou **Indeferir**. Coordenação ou gestão. Só se defere com parecer **favorável**. Indeferir exige justificativa.
+4. **Entrega**: registra a data e quem recebeu. Depois dela o sistema emite o **recibo** em PDF.
+
+Um pedido pode ser **cancelado** (com justificativa) até a entrega. Depois de entregue, o registro não muda.
+
+A lista mostra por padrão os pedidos **aguardando alguma etapa**, e o menu exibe a quantidade deles. Cada linha só oferece as ações que o seu perfil pode fazer naquele momento. O botão **Visualizar** mostra o pedido completo, com parecer, decisão e entrega.
+
+![Lista de benefícios eventuais](img/social-beneficios.png)
+
+### Registrar a solicitação
+
+Em **Registrar solicitação**, busque o(a) requerente no Cadastro Único, escolha o benefício e descreva a situação que motiva o pedido. Conforme a forma do tipo, o sistema pede o **bem ou serviço** e a quantidade, ou o **valor** solicitado. Abaixo do campo *Benefício* aparecem as regras do tipo (valor máximo e limite por família).
+
+![Registrar solicitação](img/social-beneficio-solicitar.png)
+
+O sistema recusa o pedido, com a mensagem no próprio campo, quando:
+
+- o tipo está fora de vigor;
+- falta o item (bem ou serviço) ou o valor (pecuniário);
+- o valor passa do máximo do tipo;
+- a **família já atingiu o limite** do tipo no período. Contam as concessões (deferidas ou entregues), que somam entre todos os membros da família. Pedidos indeferidos ou cancelados não contam. Para quem não tem família no cadastro, o limite vale para a própria pessoa.
+
+### Parecer técnico
+
+**Parecer técnico** mostra a situação relatada. Escolha *Favorável* ou *Desfavorável* e fundamente a avaliação da vulnerabilidade e o enquadramento nos critérios.
+
+![Parecer técnico](img/social-beneficio-parecer.png)
+
+### Deferir, indeferir e entregar
+
+**Deferir** pede o valor concedido (e, para bens e serviços, o item e a quantidade, que quem decide pode ajustar). O sistema confere de novo o valor máximo e o limite por família, porque outros pedidos podem ter sido concedidos desde a solicitação.
+
+![Deferir](img/social-beneficio-deferir.png)
+
+**Registrar entrega** pede a data (não pode ser futura nem anterior à concessão) e **quem recebeu**, com o documento. O nome e o CPF do requerente já vêm preenchidos, para o caso de ele(a) mesmo(a) receber.
+
+![Registrar entrega](img/social-beneficio-entregar.png)
+
+### Recibo
+
+Depois da entrega aparece o botão **Recibo**. O PDF traz o benefício, o que foi concedido, as datas, a base legal e os campos de assinatura de quem recebeu e de quem entregou. É um documento oficial, com **código de verificação** (ver [Documentos](07-documentos.md)).
+
+![Recibo de benefício eventual](img/pdf-social-beneficio-recibo.png)

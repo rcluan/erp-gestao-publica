@@ -120,6 +120,18 @@
     </table>
 @endif
 
+@if ($p->beneficios->isNotEmpty())
+    <h2>Benefícios eventuais</h2>
+    <table class="dados compacta">
+        <tr><th>Nº</th><th>Requerente</th><th>Benefício</th><th>Solicitado</th><th>Situação</th></tr>
+        @foreach ($p->beneficios as $ben)
+            <tr><td class="nw">{{ $ben->numero() }}</td><td>{{ $ben->pessoa->nomeExibicao() }}</td><td>{{ $ben->tipo->nome }} ({{ $ben->descricaoDoQueSeraConcedido() }})</td>
+                <td class="nw">{{ $ben->solicitado_em->format('d/m/Y') }}</td>
+                <td>{{ Modules\AssistenciaSocial\Support\Beneficios::SITUACOES[$ben->situacao] ?? $ben->situacao }}{{ $ben->entregue_em ? ' em '.$ben->entregue_em->format('d/m/Y') : '' }}</td></tr>
+        @endforeach
+    </table>
+@endif
+
 <h2>Atendimentos</h2>
 @forelse ($atendimentos as $a)
     <table class="dados compacta" style="margin-bottom: 4pt">

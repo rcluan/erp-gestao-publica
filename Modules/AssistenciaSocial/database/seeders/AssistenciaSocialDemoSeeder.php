@@ -12,6 +12,7 @@ use Modules\AssistenciaSocial\Actions\VisitasDomiciliares;
 use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
+use Modules\AssistenciaSocial\Models\Beneficio;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
 use Modules\AssistenciaSocial\Models\EncontroScfv;
 use Modules\AssistenciaSocial\Models\GrupoScfv;
@@ -19,6 +20,7 @@ use Modules\AssistenciaSocial\Models\InscricaoScfv;
 use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Territorio;
+use Modules\AssistenciaSocial\Models\TipoBeneficio;
 use Modules\AssistenciaSocial\Models\Violacao;
 use Modules\AssistenciaSocial\Models\Visita;
 
@@ -170,6 +172,7 @@ class AssistenciaSocialDemoSeeder extends Seeder
         $grupo->participantes()->sync([$francisca->id]);
 
         $this->scfv($crasCentro, $crasVilaAlta, $tecnica);
+        $this->beneficios($crasCentro, $crasVilaAlta, $tecnica, $usuarios['gestor_suas'], $francisca, $antonia);
     }
 
     /** SCFV: três grupos (um executado por OSC), inscrições com público prioritário e encontros com chamada. */
@@ -242,5 +245,59 @@ class AssistenciaSocialDemoSeeder extends Seeder
             $inscrever($juventude, $kaua, ['mse'], 'Plano Individual de Atendimento (PIA) — CREAS', 'encaminhamento_pse');
         }
         $inscrever($juventude, Pessoa::create(['nome' => 'Thiago Barbosa Lima', 'data_nascimento' => now()->subYears(15)->subMonths(7)->toDateString(), 'sexo' => 'M']));
+    }
+
+    /** Benefícios eventuais: tipos da "lei municipal" fictícia e pedidos em cada etapa do fluxo. */
+    private function beneficios(Unidade $crasCentro, Unidade $crasVilaAlta, User $tecnica, User $gestora, Pessoa $francisca, Pessoa $antonia): void
+    {
+        $base = 'Lei Municipal nº 1.482/2019';
+        $cesta = TipoBeneficio::create(['nome' => 'Cesta básica', 'modalidade' => 'vulnerabilidade', 'forma' => 'bem', 'base_legal' => "{$base}, art. 6º",
+            'limite_por_familia' => 3, 'periodo_meses' => 12, 'valor_maximo' => 180, 'documentos_exigidos' => 'Documento com foto e comprovante de residência.']);
+        $natalidade = TipoBeneficio::create(['nome' => 'Kit enxoval (natalidade)', 'modalidade' => 'natalidade', 'forma' => 'bem', 'base_legal' => "{$base}, art. 7º",
+            'limite_por_familia' => 1, 'periodo_meses' => 12, 'valor_maximo' => 450]);
+        $funeral = TipoBeneficio::create(['nome' => 'Auxílio funeral', 'modalidade' => 'funeral', 'forma' => 'servico', 'base_legal' => "{$base}, art. 8º",
+            'limite_por_familia' => 1, 'periodo_meses' => 12, 'valor_maximo' => 2500, 'documentos_exigidos' => 'Certidão de óbito.']);
+        $aluguel = TipoBeneficio::create(['nome' => 'Auxílio aluguel temporário', 'modalidade' => 'vulnerabilidade', 'forma' => 'pecuniario', 'base_legal' => "{$base}, art. 9º",
+            'limite_por_familia' => 1, 'periodo_meses' => 12, 'valor_maximo' => 600]);
+        TipoBeneficio::create(['nome' => 'Kit emergência (calamidade)', 'modalidade' => 'calamidade', 'forma' => 'bem', 'base_legal' => "{$base}, art. 10"]);
+
+        $pedido = fn (TipoBeneficio $tipo, Pessoa $pessoa, Unidade $unidade, array $extra) => Beneficio::create([
+            'tipo_id' => $tipo->id, 'unidade_id' => $unidade->id, 'pessoa_id' => $pessoa->id, 'user_id' => $tecnica->id, ...$extra,
+        ]);
+
+        // Entregue há dois meses (já consome uma das 3 cestas do ano da família Silva)
+        $pedido($cesta, $francisca, $crasCentro, [
+            'solicitado_em' => now()->subMonths(2)->toDateString(), 'motivo' => 'Perdeu o trabalho de diarista e a família está sem renda no momento.',
+            'item' => 'Cesta básica', 'quantidade' => 1, 'situacao' => 'entregue',
+            'parecer_resultado' => 'favoravel', 'parecer' => 'Família em insegurança alimentar, sem renda formal, com três filhos menores. Enquadra-se no art. 6º.',
+            'parecer_por' => $tecnica->id, 'parecer_em' => now()->subMonths(2),
+            'valor_concedido' => 150, 'decidido_por' => $gestora->id, 'decidido_em' => now()->subMonths(2)->addDay()->toDateString(),
+            'entregue_em' => now()->subMonths(2)->addDays(2)->toDateString(), 'entregue_por' => $tecnica->id,
+            'recebedor_nome' => $francisca->nome, 'recebedor_documento' => $francisca->cpf,
+        ]);
+
+        // Deferido, aguardando entrega
+        $pedido($cesta, $francisca, $crasCentro, [
+            'solicitado_em' => now()->subDays(6)->toDateString(), 'motivo' => 'Segue sem renda; o seguro-desemprego terminou.',
+            'item' => 'Cesta básica', 'quantidade' => 1, 'situacao' => 'deferido',
+            'parecer_resultado' => 'favoravel', 'parecer' => 'Situação persiste. Segunda concessão do período.',
+            'parecer_por' => $tecnica->id, 'parecer_em' => now()->subDays(5),
+            'valor_concedido' => 150, 'decidido_por' => $gestora->id, 'decidido_em' => now()->subDays(4)->toDateString(),
+        ]);
+
+        // Com parecer favorável, aguardando a decisão da coordenação
+        $pedido($aluguel, $antonia, $crasVilaAlta, [
+            'solicitado_em' => now()->subDays(3)->toDateString(), 'motivo' => 'Despejo por falta de pagamento; aguardando vaga em programa habitacional.',
+            'valor_solicitado' => 500, 'situacao' => 'com_parecer',
+            'parecer_resultado' => 'favoravel', 'parecer' => 'Vulnerabilidade temporária comprovada por notificação de despejo anexada ao prontuário.',
+            'parecer_por' => $tecnica->id, 'parecer_em' => now()->subDays(2),
+        ]);
+
+        // Recém-solicitado, aguardando o parecer da equipe do CRAS Centro
+        $gestante = Pessoa::create(['nome' => 'Luciana Ferreira Lima', 'data_nascimento' => '1998-06-14', 'sexo' => 'F']);
+        $pedido($natalidade, $gestante, $crasCentro, [
+            'solicitado_em' => now()->subDay()->toDateString(), 'motivo' => 'Gestante de 34 semanas, sem enxoval para o bebê.',
+            'item' => 'Kit enxoval', 'quantidade' => 1,
+        ]);
     }
 }

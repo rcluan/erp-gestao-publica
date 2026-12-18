@@ -124,6 +124,12 @@ class Prontuario extends Model implements Auditable
         return $this->hasMany(InscricaoScfv::class, 'familia_id', 'familia_id');
     }
 
+    /** Benefícios eventuais pedidos por membros da família. */
+    public function beneficios(): HasMany
+    {
+        return $this->hasMany(Beneficio::class, 'familia_id', 'familia_id');
+    }
+
     public function acessos(): HasMany
     {
         return $this->hasMany(AcessoProntuario::class);

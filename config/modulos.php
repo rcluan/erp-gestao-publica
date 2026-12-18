@@ -68,22 +68,34 @@ return [
                     'social.scfv.frequencia' => 'Registrar encontros e frequência dos grupos do SCFV',
                 ],
             ],
+            'beneficios' => [
+                'nome' => 'Benefícios eventuais: tipos da lei municipal, solicitação, parecer técnico, concessão e entrega com recibo',
+                'permissoes' => [
+                    'social.beneficios.solicitar' => 'Registrar solicitações de benefícios eventuais e cancelar pedidos',
+                    'social.beneficios.parecer' => 'Emitir o parecer técnico dos pedidos de benefício eventual',
+                    'social.beneficios.conceder' => 'Deferir ou indeferir benefícios eventuais',
+                    'social.beneficios.entregar' => 'Registrar a entrega do benefício e emitir o recibo',
+                ],
+            ],
         ],
         'perfis' => [
             'tecnico_suas' => ['rotulo' => 'Técnico(a) de referência (SUAS)', 'descricao' => 'Equipe técnica do CRAS/CREAS: prontuários, atendimentos e visitas da própria unidade.', 'permissoes' => [
                 'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'pessoas.visualizar', 'pessoas.gerenciar',
                 'social.scfv.gerenciar', 'social.scfv.frequencia',
+                'social.beneficios.solicitar', 'social.beneficios.parecer', 'social.beneficios.entregar',
             ]],
             'recepcao_suas' => ['rotulo' => 'Recepção / cadastro (SUAS)', 'descricao' => 'Acolhida, agenda de visitas e cadastro de famílias, sem acesso aos relatos sigilosos.', 'permissoes' => [
                 'social.atendimentos.registrar', 'pessoas.visualizar', 'pessoas.gerenciar',
+                'social.beneficios.solicitar', 'social.beneficios.entregar',
             ]],
             'coordenacao_suas' => ['rotulo' => 'Coordenação de unidade (SUAS)', 'descricao' => 'Coordenação do CRAS/CREAS: equipe técnica mais os indicadores da unidade.', 'permissoes' => [
                 'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'social.relatorios.visualizar',
                 'pessoas.visualizar', 'pessoas.gerenciar', 'social.scfv.gerenciar', 'social.scfv.frequencia',
+                'social.beneficios.solicitar', 'social.beneficios.parecer', 'social.beneficios.conceder', 'social.beneficios.entregar',
             ]],
             'gestor_suas' => ['rotulo' => 'Gestão da assistência social', 'descricao' => 'Secretaria e vigilância socioassistencial: toda a rede, territórios e indicadores (sem ler relatos sigilosos).', 'permissoes' => [
                 'social.rede.todas', 'social.cadastros.gerenciar', 'social.relatorios.visualizar', 'pessoas.visualizar', 'auditoria.visualizar',
-                'social.scfv.gerenciar',
+                'social.scfv.gerenciar', 'social.beneficios.conceder',
             ]],
             'orientador_social' => ['rotulo' => 'Orientador(a) social (SCFV)', 'descricao' => 'Encontros e frequência dos grupos do SCFV que conduz, sem acesso a prontuários.', 'permissoes' => [
                 'social.scfv.frequencia',

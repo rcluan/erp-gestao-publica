@@ -7,7 +7,9 @@ use App\Support\Documentos\EmissorDocumentos;
 use App\Support\Modulos\Modulos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Modules\AssistenciaSocial\Filament\Resources\Beneficios\BeneficioResource;
 use Modules\AssistenciaSocial\Models\Atendimento;
+use Modules\AssistenciaSocial\Models\Beneficio;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
 use Modules\AssistenciaSocial\Models\GrupoScfv;
 use Modules\AssistenciaSocial\Models\InscricaoScfv;
@@ -28,6 +30,7 @@ class DocumentosController
             'encaminhamento' => $this->encaminhamento($user, $id),
             'scfv-frequencia' => $this->scfvFrequencia($user, $id, (string) $request->query('mes', now()->format('Y-m'))),
             'scfv-participantes' => $this->scfvParticipantes($user, $id),
+            'beneficio-recibo' => $this->beneficioRecibo($user, $id),
             default => abort(404),
         };
     }
@@ -42,8 +45,12 @@ class DocumentosController
             'violacoes' => fn ($q) => $q->with(['pessoa', 'unidade'])->orderBy('data_conhecimento'),
             'medidas' => fn ($q) => $q->with('pessoa')->orderBy('determinada_em'),
             'inscricoesScfv' => fn ($q) => $q->with(['pessoa', 'grupo.unidade'])->orderBy('inscrito_em'),
+            'beneficios' => fn ($q) => $q->with(['pessoa', 'tipo'])->orderBy('solicitado_em'),
         ])->findOrFail($id);
         $p->registrarAcesso('imprimir');
+        if (! Modulos::habilitado('assistencia-social.beneficios') || ! $user->canAny(BeneficioResource::PERMISSOES)) {
+            $p->setRelation('beneficios', collect());
+        }
 
         $atendimentos = $p->atendimentos()->with(['pessoa', 'usuario', 'unidade'])->orderBy('data')->get();
 
@@ -117,6 +124,26 @@ class DocumentosController
             'cabecalho' => [$grupo->unidade->nome, 'Contém dados pessoais sensíveis — uso restrito (LGPD, art. 11)'],
             'paisagem' => true,
             'arquivo' => "scfv-participantes-{$grupo->id}",
+        ]);
+    }
+
+    /** Recibo da entrega do benefício eventual, com verificação pública do documento. */
+    private function beneficioRecibo($user, int $id)
+    {
+        abort_unless(Modulos::habilitado('assistencia-social.beneficios') && $user->canAny(BeneficioResource::PERMISSOES), 403);
+        $b = Beneficio::visiveisPara($user)->with(['pessoa.endereco', 'pessoa.familia.endereco', 'tipo', 'unidade', 'decisor', 'entregador'])->findOrFail($id);
+        abort_unless($b->situacao === 'entregue', 404, 'O recibo só existe depois da entrega.');
+
+        return $this->emissor->pdf('assistenciasocial::documentos.beneficio-recibo', ['b' => $b], 'Recibo de benefício eventual', [
+            'modulo' => 'assistencia-social', 'tipo' => 'beneficio-recibo', 'referencia' => $b, 'registrar' => true,
+            'cabecalho' => [$b->unidade->nome],
+            'resumo' => [
+                'Benefício' => "{$b->tipo->nome} nº {$b->numero()}",
+                'Requerente' => DocumentoEmitido::mascararNome($b->pessoa->nomeExibicao()),
+                'Entregue em' => $b->entregue_em->format('d/m/Y'),
+                'Unidade' => $b->unidade->nome,
+            ],
+            'arquivo' => "beneficio-recibo-{$b->id}",
         ]);
     }
 }

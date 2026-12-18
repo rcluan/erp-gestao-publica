@@ -55,6 +55,11 @@ const grupos = [
     ['social-scfv-grupo', '/app/social/scfv/1', { full: true, max: 2400 }],
     ['social-scfv-inscrever', '/app/social/scfv/1', { clicar: ['Participantes', 'Inscrever participante'] }],
     ['pdf-social-scfv-frequencia', '/social/documentos/scfv-frequencia/1', { pdf: true }],
+    ['social-beneficios', '/app/social/beneficios'],
+    ['social-beneficio-solicitar', '/app/social/beneficios', { clicar: 'Registrar solicitação' }],
+    ['social-beneficio-parecer', '/app/social/beneficios', { clicar: 'Parecer técnico' }],
+    ['social-beneficio-entregar', '/app/social/beneficios', { clicar: 'Registrar entrega' }],
+    ['pdf-social-beneficio-recibo', '/social/documentos/beneficio-recibo/1', { pdf: true }],
     ['pdf-social-prontuario', '/social/documentos/prontuario/1', { pdf: true }],
     ['pdf-social-encaminhamento', '/social/documentos/encaminhamento/2', { pdf: true }],
   ]},
@@ -67,6 +72,8 @@ const grupos = [
   ]},
   { email: 'social@demo.local', base: DEMO, shots: [
     ['social-territorios', '/app/social/territorios'],
+    ['social-beneficio-tipos', '/app/social/tipos-beneficio'],
+    ['social-beneficio-deferir', '/app/social/beneficios', { clicar: 'Deferir' }],
     ['social-gestao-painel', '/app'],
   ]},
   { email: 'orientador@demo.local', base: DEMO, shots: [

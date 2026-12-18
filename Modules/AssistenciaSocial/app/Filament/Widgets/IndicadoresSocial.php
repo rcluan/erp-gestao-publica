@@ -5,6 +5,7 @@ namespace Modules\AssistenciaSocial\Filament\Widgets;
 use App\Support\Modulos\Modulos;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Modules\AssistenciaSocial\Filament\Resources\Beneficios\BeneficioResource;
 use Modules\AssistenciaSocial\Filament\Resources\Encaminhamentos\EncaminhamentoResource;
 use Modules\AssistenciaSocial\Filament\Resources\GruposScfv\GrupoScfvResource;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\ProntuarioResource;
@@ -12,12 +13,14 @@ use Modules\AssistenciaSocial\Filament\Resources\Visitas\VisitaResource;
 use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
+use Modules\AssistenciaSocial\Models\Beneficio;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
 use Modules\AssistenciaSocial\Models\GrupoScfv;
 use Modules\AssistenciaSocial\Models\InscricaoScfv;
 use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Visita;
+use Modules\AssistenciaSocial\Support\Beneficios;
 use Modules\AssistenciaSocial\Support\Scfv;
 use Modules\AssistenciaSocial\Support\Suas;
 
@@ -71,6 +74,7 @@ class IndicadoresSocial extends StatsOverviewWidget
             Stat::make('Visitas nos próximos 7 dias', $visitas)->description("{$coletivas} atividades coletivas no mês")->icon('heroicon-o-home-modern')
                 ->url(VisitaResource::canViewAny() ? VisitaResource::getUrl() : null),
             ...$this->scfv($user),
+            ...$this->beneficios($user, $mes),
         ];
     }
 
@@ -93,6 +97,27 @@ class IndicadoresSocial extends StatsOverviewWidget
                     : "Público prioritário: {$prioritarios} ({$percentual}% da capacidade; meta ".Scfv::META_PRIORITARIO.'%)')
                 ->color($percentual !== null && $percentual < Scfv::META_PRIORITARIO ? 'warning' : 'success')->icon('heroicon-o-user-group')
                 ->url(GrupoScfvResource::canViewAny() ? GrupoScfvResource::getUrl() : null),
+        ];
+    }
+
+    /** Pedidos em andamento e o que foi concedido no mês. */
+    private function beneficios($user, array $mes): array
+    {
+        if (! Modulos::habilitado('assistencia-social.beneficios') || ! $user->canAny(BeneficioResource::PERMISSOES)) {
+            return [];
+        }
+        $base = Beneficio::visiveisPara($user);
+        $emAnalise = (clone $base)->whereIn('situacao', Beneficios::EM_ANALISE)->count();
+        $aEntregar = (clone $base)->where('situacao', 'deferido')->count();
+        $concedidos = (clone $base)->whereIn('situacao', Beneficios::CONCEDIDAS)->whereBetween('decidido_em', $mes);
+        $quantidade = (clone $concedidos)->count();
+        $valor = (float) (clone $concedidos)->sum('valor_concedido');
+
+        return [
+            Stat::make('Benefícios eventuais em andamento', $emAnalise + $aEntregar)
+                ->description("{$emAnalise} em análise · {$aEntregar} a entregar · {$quantidade} concedidos no mês".($valor ? ' ('.Beneficios::moeda($valor).')' : ''))
+                ->color($emAnalise ? 'warning' : 'success')->icon('heroicon-o-gift')
+                ->url(BeneficioResource::canViewAny() ? BeneficioResource::getUrl() : null),
         ];
     }
 }
