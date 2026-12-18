@@ -2,6 +2,8 @@
 
 Plataforma SaaS **white-label** e **multi-tenant** de gestão pública para prefeituras, secretarias, autarquias, câmaras e órgãos estaduais. Ela é **modular**: cada órgão usa só os módulos que contratou.
 
+O manual de uso, com capturas de tela, está em [`docs/manual/`](docs/manual/README.md).
+
 ## Stack
 
 | Camada | Tecnologia |
