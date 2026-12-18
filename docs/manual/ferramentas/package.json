@@ -1,0 +1,11 @@
+{
+  "name": "manual-capturas",
+  "private": true,
+  "description": "Gera as capturas de tela do manual de uso (docs/manual/img)",
+  "scripts": {
+    "capturar": "node capturar.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

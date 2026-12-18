@@ -31,3 +31,5 @@ docker-data
 
 # Arquivos dos órgãos (FilesystemTenancyBootstrapper: storage/tenant<id>)
 /storage/tenant*
+/docs/manual/ferramentas/node_modules
+/docs/manual/ferramentas/package-lock.json

@@ -19,6 +19,16 @@ As telas mostradas são do órgão de demonstração ("Prefeitura Municipal de D
 - Os textos estão em Markdown, um arquivo por capítulo. As imagens ficam em `img/`, com prefixo por área: `nucleo-`, `plataforma-`, `social-`, `edu-`, `frota-` e `pdf-`.
 - Ao mudar uma tela, atualize o capítulo e a captura correspondente, com o mesmo nome de arquivo.
 - As capturas usam os dados do seed de demonstração (`bin/artisan dev:fresh`). Os usuários de teste estão no [README do projeto](../../README.md).
+- Para refazer as capturas, com o ambiente no ar e o seed recém-aplicado (requer Node.js, Google Chrome e `pdftoppm` do poppler-utils):
+
+  ```bash
+  cd docs/manual/ferramentas
+  npm install
+  node capturar.js                 # só as que ainda não existem em ../img
+  REFAZER=1 node capturar.js edu-  # refaz as que contêm "edu-" no nome
+  ```
+
+  As telas, os usuários e os campos preenchidos de cada captura estão na lista `grupos` do script.
 
 ## Exportar em PDF
 
