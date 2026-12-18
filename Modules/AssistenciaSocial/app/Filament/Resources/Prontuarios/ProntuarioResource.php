@@ -38,6 +38,7 @@ use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\At
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\EncaminhamentosRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\MedidasRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\MembrosRelationManager;
+use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\ScfvRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\ViolacoesRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\VisitasRelationManager;
 use Modules\AssistenciaSocial\Models\Atendimento;
@@ -232,6 +233,7 @@ class ProntuarioResource extends Resource
             VisitasRelationManager::class,
             ViolacoesRelationManager::class,
             MedidasRelationManager::class,
+            ScfvRelationManager::class,
             AcessosRelationManager::class,
         ];
     }

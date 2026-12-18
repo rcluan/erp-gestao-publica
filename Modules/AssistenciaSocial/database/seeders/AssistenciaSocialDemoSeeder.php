@@ -7,11 +7,15 @@ use App\Models\Pessoa;
 use App\Models\Unidade;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Modules\AssistenciaSocial\Actions\FrequenciaScfv;
 use Modules\AssistenciaSocial\Actions\VisitasDomiciliares;
 use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\EncontroScfv;
+use Modules\AssistenciaSocial\Models\GrupoScfv;
+use Modules\AssistenciaSocial\Models\InscricaoScfv;
 use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Territorio;
@@ -164,5 +168,79 @@ class AssistenciaSocialDemoSeeder extends Seeder
             'registro' => 'Roda de conversa com 9 famílias do território.',
         ]);
         $grupo->participantes()->sync([$francisca->id]);
+
+        $this->scfv($crasCentro, $crasVilaAlta, $tecnica);
+    }
+
+    /** SCFV: três grupos (um executado por OSC), inscrições com público prioritário e encontros com chamada. */
+    private function scfv(Unidade $crasCentro, Unidade $crasVilaAlta, User $tecnica): void
+    {
+        $orientador = User::create(['name' => 'Orientador Social do CRAS', 'email' => 'orientador@demo.local', 'password' => 'password', 'unidade_id' => $crasCentro->id, 'cargo' => 'Orientador social']);
+        $orientador->assignRole('orientador_social');
+        $orientador->unidades()->attach($crasCentro);
+
+        $crescer = GrupoScfv::create([
+            'unidade_id' => $crasCentro->id, 'nome' => 'Grupo Crescer — manhã', 'faixa_etaria' => '6_15', 'capacidade' => 25,
+            'local' => 'CRAS Centro — salão de convivência', 'orientador_id' => $orientador->id, 'tecnico_id' => $tecnica->id,
+            'dias_semana' => [2, 4], 'horario_inicio' => '08:00', 'horario_fim' => '10:00',
+            'observacoes' => 'Percurso "Convivência e direitos": oficinas de música, esporte e cidadania.',
+        ]);
+        $viverBem = GrupoScfv::create([
+            'unidade_id' => $crasCentro->id, 'nome' => 'Grupo Viver Bem', 'faixa_etaria' => '60_mais', 'capacidade' => 30,
+            'executor' => 'Associação Comunitária do Pimenta', 'local' => 'Sede da associação', 'tecnico_id' => $tecnica->id,
+            'dias_semana' => [3], 'horario_inicio' => '14:00', 'horario_fim' => '16:00',
+        ]);
+        $juventude = GrupoScfv::create([
+            'unidade_id' => $crasVilaAlta->id, 'nome' => 'Juventude em Ação', 'faixa_etaria' => '15_17', 'capacidade' => 20,
+            'local' => 'CRAS Vila Alta', 'dias_semana' => [1, 5], 'horario_inicio' => '14:00', 'horario_fim' => '16:30',
+        ]);
+
+        $inscrito = now()->subMonths(2)->toDateString();
+        $inscrever = fn (GrupoScfv $g, Pessoa $p, array $situacoes = [], ?string $comprovacao = null, string $forma = 'demanda_espontanea') => InscricaoScfv::create([
+            'grupo_id' => $g->id, 'pessoa_id' => $p->id, 'inscrito_em' => $inscrito, 'forma_acesso' => $forma,
+            'situacoes_prioritarias' => $situacoes, 'comprovacao' => $comprovacao, 'user_id' => $tecnica->id,
+        ]);
+
+        // Crescer: os filhos da família Silva e outros alunos da rede municipal
+        $criancas = [];
+        foreach (['João Pedro da Silva', 'Ana Clara da Silva', 'Lucas Andrade', 'Beatriz Costa', 'Larissa Rocha', 'Pedro Henrique Sousa', 'Davi Pereira', 'Sofia Martins'] as $nome) {
+            $p = Pessoa::where('nome', $nome)->first();
+            if (! $p) {
+                continue;
+            }
+            $criancas[$nome] = $nome === 'João Pedro da Silva'
+                ? $inscrever($crescer, $p, ['violencia_negligencia'], 'Notificação do Conselho Tutelar nº 123/2026 — acompanhamento PAEFI no CREAS', 'encaminhamento_pse')
+                : $inscrever($crescer, $p, $nome === 'Davi Pereira' ? ['trabalho_infantil'] : [], $nome === 'Davi Pereira' ? 'Relatório técnico do CRAS nº 08/2026' : null);
+        }
+
+        // Encontros das últimas três semanas (terças e quintas); João Pedro faltou aos três últimos
+        $datas = collect();
+        for ($d = today()->subDay(); $datas->count() < 6; $d = $d->copy()->subDay()) {
+            if (in_array($d->dayOfWeekIso, [2, 4], true)) {
+                $datas->prepend($d->copy());
+            }
+        }
+        $temas = ['Acolhida e combinados do grupo', 'Oficina de percussão', 'Direitos da criança e do adolescente (ECA)', 'Jogos cooperativos', 'Oficina de percussão — ensaio', 'Roda de conversa: a escola que queremos'];
+        foreach ($datas as $n => $data) {
+            $presentes = collect($criancas)->reject(fn ($i, $nome) => ($nome === 'João Pedro da Silva' && $n >= 3) || ($nome === 'Larissa Rocha' && $n === 2))->map->id->all();
+            app(FrequenciaScfv::class)->registrar($crescer, ['data' => $data->toDateString(), 'tema' => $temas[$n]], $presentes);
+        }
+        EncontroScfv::query()->update(['user_id' => $orientador->id]);
+
+        // Viver Bem (execução por OSC): Raimundo, pessoa idosa com deficiência que vive isolada, e vizinhos do território
+        $raimundo = Pessoa::where('nome', 'Raimundo Oliveira Santos')->first();
+        if ($raimundo) {
+            $inscrever($viverBem, $raimundo, ['isolamento', 'pcd'], 'Relatório de visita domiciliar do CRAS nº 12/2026', 'busca_ativa');
+        }
+        foreach ([['Maria das Dores Pereira', '1950-03-12', 'F'], ['José Raimundo Alves', '1948-08-30', 'M'], ['Terezinha de Jesus Lima', '1956-01-21', 'F'], ['Francisco Assis Gomes', '1945-11-05', 'M']] as [$nome, $nasc, $sexo]) {
+            $inscrever($viverBem, Pessoa::create(['nome' => $nome, 'data_nascimento' => $nasc, 'sexo' => $sexo]));
+        }
+
+        // Juventude em Ação: Kauã cumpre LA no CREAS (situação prioritária sugerida pelo sistema)
+        $kaua = Pessoa::where('nome', 'Kauã Oliveira Santos')->first();
+        if ($kaua) {
+            $inscrever($juventude, $kaua, ['mse'], 'Plano Individual de Atendimento (PIA) — CREAS', 'encaminhamento_pse');
+        }
+        $inscrever($juventude, Pessoa::create(['nome' => 'Thiago Barbosa Lima', 'data_nascimento' => now()->subYears(15)->subMonths(7)->toDateString(), 'sexo' => 'M']));
     }
 }

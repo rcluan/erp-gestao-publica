@@ -61,20 +61,32 @@ return [
                     'social.relatorios.visualizar' => 'Visualizar indicadores e relatórios da assistência social',
                 ],
             ],
+            'scfv' => [
+                'nome' => 'Serviço de Convivência e Fortalecimento de Vínculos (SCFV): grupos, inscrições, público prioritário e frequência',
+                'permissoes' => [
+                    'social.scfv.gerenciar' => 'Gerenciar grupos do SCFV, inscrições e público prioritário',
+                    'social.scfv.frequencia' => 'Registrar encontros e frequência dos grupos do SCFV',
+                ],
+            ],
         ],
         'perfis' => [
             'tecnico_suas' => ['rotulo' => 'Técnico(a) de referência (SUAS)', 'descricao' => 'Equipe técnica do CRAS/CREAS: prontuários, atendimentos e visitas da própria unidade.', 'permissoes' => [
                 'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'pessoas.visualizar', 'pessoas.gerenciar',
+                'social.scfv.gerenciar', 'social.scfv.frequencia',
             ]],
             'recepcao_suas' => ['rotulo' => 'Recepção / cadastro (SUAS)', 'descricao' => 'Acolhida, agenda de visitas e cadastro de famílias, sem acesso aos relatos sigilosos.', 'permissoes' => [
                 'social.atendimentos.registrar', 'pessoas.visualizar', 'pessoas.gerenciar',
             ]],
             'coordenacao_suas' => ['rotulo' => 'Coordenação de unidade (SUAS)', 'descricao' => 'Coordenação do CRAS/CREAS: equipe técnica mais os indicadores da unidade.', 'permissoes' => [
                 'social.atendimentos.registrar', 'social.prontuario.visualizar', 'social.prontuario.gerenciar', 'social.relatorios.visualizar',
-                'pessoas.visualizar', 'pessoas.gerenciar',
+                'pessoas.visualizar', 'pessoas.gerenciar', 'social.scfv.gerenciar', 'social.scfv.frequencia',
             ]],
             'gestor_suas' => ['rotulo' => 'Gestão da assistência social', 'descricao' => 'Secretaria e vigilância socioassistencial: toda a rede, territórios e indicadores (sem ler relatos sigilosos).', 'permissoes' => [
                 'social.rede.todas', 'social.cadastros.gerenciar', 'social.relatorios.visualizar', 'pessoas.visualizar', 'auditoria.visualizar',
+                'social.scfv.gerenciar',
+            ]],
+            'orientador_social' => ['rotulo' => 'Orientador(a) social (SCFV)', 'descricao' => 'Encontros e frequência dos grupos do SCFV que conduz, sem acesso a prontuários.', 'permissoes' => [
+                'social.scfv.frequencia',
             ]],
         ],
     ],

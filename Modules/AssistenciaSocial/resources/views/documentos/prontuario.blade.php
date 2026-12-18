@@ -108,6 +108,18 @@
     </table>
 @endif
 
+@if ($p->inscricoesScfv->isNotEmpty())
+    <h2>Serviço de Convivência e Fortalecimento de Vínculos (SCFV)</h2>
+    <table class="dados compacta">
+        <tr><th>Participante</th><th>Grupo</th><th>Inscrição</th><th>Público prioritário</th><th>Situação</th></tr>
+        @foreach ($p->inscricoesScfv as $insc)
+            <tr><td>{{ $insc->pessoa->nomeExibicao() }}</td><td>{{ $insc->grupo->nome }} ({{ $insc->grupo->unidade?->nome }})</td>
+                <td class="nw">{{ $insc->inscrito_em->format('d/m/Y') }}</td><td>{{ $insc->prioritario ? implode('; ', $insc->situacoesRotulos()) : 'Não' }}</td>
+                <td>{{ $insc->situacao === 'ativa' ? 'Ativa' : 'Desligada em '.$insc->desligado_em?->format('d/m/Y') }}</td></tr>
+        @endforeach
+    </table>
+@endif
+
 <h2>Atendimentos</h2>
 @forelse ($atendimentos as $a)
     <table class="dados compacta" style="margin-bottom: 4pt">

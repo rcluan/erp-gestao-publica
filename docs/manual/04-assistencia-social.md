@@ -8,7 +8,8 @@ Módulo para CRAS, CREAS e Centro POP. Ele cobre:
 - visitas domiciliares;
 - acompanhamento familiar PAIF e PAEFI;
 - violações de direitos;
-- medidas socioeducativas em meio aberto (LA e PSC).
+- medidas socioeducativas em meio aberto (LA e PSC);
+- Serviço de Convivência e Fortalecimento de Vínculos (SCFV): grupos, inscrições, público prioritário e frequência.
 
 Todas as telas ficam no grupo **Assistência Social** do menu.
 
@@ -21,7 +22,8 @@ Todas as telas ficam no grupo **Assistência Social** do menu.
 | Técnico(a) de referência (SUAS) | Assistentes sociais e psicólogos(as) do CRAS/CREAS | Abrir e atualizar prontuários, registrar atendimentos, encaminhamentos e visitas, acompanhar famílias e ler os relatos da própria unidade |
 | Recepção / cadastro (SUAS) | Recepcionistas, cadastradores(as) | Registrar acolhidas, agendar visitas e cadastrar pessoas e famílias. **Não** abre prontuários nem lê relatos |
 | Coordenação de unidade (SUAS) | Coordenação do CRAS/CREAS | O mesmo da equipe técnica, mais os indicadores da unidade |
-| Gestão da assistência social | Secretaria, vigilância socioassistencial | Toda a rede, territórios e indicadores. **Não** lê relatos sigilosos |
+| Gestão da assistência social | Secretaria, vigilância socioassistencial | Toda a rede, territórios, indicadores e grupos do SCFV. **Não** lê relatos sigilosos |
+| Orientador(a) social (SCFV) | Orientadores(as) sociais, inclusive de OSC parceira | Só os grupos do SCFV que conduz e os da sua unidade: registra encontros e chamada. **Não** abre prontuários nem vê as situações prioritárias |
 
 Os perfis podem ser ajustados pelo administrador do órgão (ver [Administração do órgão](03-administracao.md#33-perfis-de-acesso)).
 
@@ -77,6 +79,7 @@ Na parte de baixo ficam as abas:
 - **Acompanhamento PAIF/PAEFI**: os planos de acompanhamento da família. O botão **Iniciar acompanhamento** abre um novo plano.
 - **Atendimentos**, **Encaminhamentos** e **Visitas domiciliares**: o histórico da família, inclusive o anterior à abertura do prontuário.
 - **Violações de direitos** e **Medidas socioeducativas**.
+- **SCFV**: os membros da família nos grupos de convivência, com a frequência (ver [4.11](#411-serviço-de-convivência-scfv)).
 - **Registro de acessos**: quem leu ou imprimiu o prontuário. Visível para quem gerencia prontuários.
 
 Botões do topo:
@@ -231,7 +234,8 @@ No **Painel de Controle**, a equipe vê os indicadores do mês:
 - prontuários ativos e novos;
 - famílias em acompanhamento (PAIF, PAEFI, MSE);
 - encaminhamentos aguardando retorno;
-- visitas dos próximos 7 dias.
+- visitas dos próximos 7 dias;
+- com o SCFV contratado, participantes e vagas dos grupos e o público prioritário em relação à meta de 50% da capacidade.
 
 Com o diário de classe da **Educação** contratado, o painel também lista os **alunos do Bolsa Família com frequência abaixo do mínimo**, que estão em risco de descumprir a condicionalidade. Cada unidade vê as famílias que referencia, ou as do seu território quando a família ainda não tem prontuário. Os atalhos são:
 
@@ -244,3 +248,64 @@ Com o diário de classe da **Educação** contratado, o painel também lista os 
 A gestão da assistência social (perfil *Gestão da assistência social*) vê os mesmos indicadores somados para toda a rede.
 
 ![Painel da gestão da assistência social](img/social-gestao-painel.png)
+
+## 4.11 Serviço de Convivência (SCFV)
+
+O SCFV é uma funcionalidade licenciada à parte. As telas ficam em **Assistência Social → Grupos do SCFV**.
+
+### Grupos
+
+Em **Novo grupo**, informe:
+
+- nome, CRAS de referência e **faixa etária** da Tipificação Nacional: até 6 anos, 6 a 15, 15 a 17, 18 a 29, 30 a 59, 60 anos ou mais, ou intergeracional (sem limite de idade);
+- capacidade (número de vagas);
+- execução: deixe **Executado por** vazio quando o próprio CRAS executa, ou informe a OSC parceira;
+- local, dias e horário dos encontros;
+- orientador(a) social e técnico(a) de referência do CRAS.
+
+A lista mostra a ocupação (participantes/vagas) e o percentual de público prioritário de cada grupo.
+
+![Grupos do SCFV](img/social-scfv-grupos.png)
+
+Na tela do grupo ficam as abas **Participantes** e **Encontros e frequência**. O botão **Imprimir** gera a frequência do mês e a relação de participantes.
+
+![Grupo do SCFV com os participantes](img/social-scfv-grupo.png)
+
+### Inscrever participantes
+
+Em **Participantes → Inscrever participante**, busque a pessoa no Cadastro Único e informe a data e a forma de acesso. O sistema confere:
+
+- se a idade na data da inscrição cabe na faixa do grupo;
+- se há vaga;
+- se a pessoa já participa de outro grupo. Ela só pode estar em um grupo por vez, para não ser contada duas vezes. Para trocar de grupo, desligue-a do atual com o motivo *Transferência para outro grupo*.
+
+Em **Situações prioritárias** marque as situações da Resolução CNAS nº 1/2013 que se aplicam, como trabalho infantil, vivência de violência, medida socioeducativa ou isolamento. Com alguma situação marcada, é obrigatório informar o **documento técnico que comprova** (ex.: relatório do CREAS, guia do Conselho Tutelar).
+
+Ao escolher a pessoa, o sistema já marca as situações que encontra nos próprios registros e mostra a origem de cada uma:
+
+- medida socioeducativa em cumprimento (ou já encerrada, como egresso) no CREAS;
+- violação de direitos ativa (trabalho infantil, violência ou negligência, abuso ou exploração sexual, criança em situação de rua);
+- criança ou adolescente de 6 a 17 anos sem matrícula ativa na rede municipal, com o módulo Educação contratado. Confirme se a pessoa não estuda na rede estadual ou privada.
+
+As sugestões precisam ser confirmadas pela técnica antes de salvar.
+
+![Inscrever participante](img/social-scfv-inscrever.png)
+
+O botão **Desligar** encerra a participação com data e motivo: mudança de faixa etária, transferência, desistência, infrequência, mudança de endereço, óbito ou outro. O histórico continua no grupo (filtro *Situação*) e no prontuário da família.
+
+### Encontros e frequência
+
+Em **Encontros e frequência → Registrar encontro**, informe a data, o tema ou atividade e o registro do encontro. A chamada já vem com todos os inscritos na data marcados como presentes: desmarque os ausentes e clique em **Salvar chamada**. **Corrigir chamada** reabre um encontro já registrado. Não é possível registrar data futura nem dois encontros do grupo na mesma data.
+
+![Registrar encontro](img/social-scfv-encontro.png)
+
+Na aba **Participantes**, a coluna **Frequência** mostra o percentual de presença de cada um. Com 3 faltas seguidas aparece o aviso *contatar a família*, para a equipe fazer a busca ativa.
+
+O(a) orientador(a) social registra os encontros dos grupos que conduz, mesmo que trabalhe numa OSC e não esteja lotado(a) no CRAS. Ele(a) vê apenas se o participante é ou não do público prioritário, sem as situações, que são dados sensíveis.
+
+### Documentos
+
+- **Frequência do mês**: participantes × encontros do mês (P, F), percentual de presença e os temas trabalhados. O público prioritário aparece marcado com asterisco.
+- **Relação de participantes (SISC)**: nome, nascimento, NIS, CPF, data e forma de acesso, situações prioritárias e comprovação, para conferência e lançamento no SISC. Só para quem gerencia o SCFV.
+
+![Frequência mensal do grupo](img/pdf-social-scfv-frequencia.png)

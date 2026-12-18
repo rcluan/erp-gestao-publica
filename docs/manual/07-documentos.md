@@ -19,6 +19,7 @@ Há dois tipos de documento:
 | | Lista da rota escolar, cardápio, posição de estoque | Consulta | Rotas escolares, Cardápios, Estoque |
 | Assistência Social | Encaminhamento (ofício para a rede) | Oficial | Encaminhamentos → **Ofício** |
 | | Prontuário SUAS | Consulta (sigiloso) | Prontuário → **Imprimir** |
+| | Frequência mensal e relação de participantes do SCFV | Consulta | Grupo do SCFV → **Imprimir** |
 
 ![Declaração de matrícula](img/pdf-edu-declaracao.png)
 

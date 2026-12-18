@@ -40,7 +40,7 @@ const grupos = [
     ['social-prontuarios', '/app/social/prontuarios'],
     ['social-prontuario-novo', '/app/social/prontuarios/create', { full: true }],
     ['social-prontuario', '/app/social/prontuarios/1', { full: true, max: 2600 }],
-    ['social-prontuario-abas', '/app/social/prontuarios/1', { rolarAte: '.fi-resource-relation-managers' }],
+    ['social-prontuario-abas', '/app/social/prontuarios/1', { clicar: 'SCFV' }],
     ['social-atendimentos', '/app/social/atendimentos'],
     ['social-atendimento-novo', '/app/social/atendimentos/create', { full: true }],
     ['social-acompanhamentos', '/app/social/acompanhamentos'],
@@ -51,6 +51,10 @@ const grupos = [
     ['social-visita-nova', '/app/social/visitas/create', { full: true }],
     ['social-visita-registrar', '/app/social/visitas', { clicar: 'Registrar visita' }],
     ['social-atividades', '/app/social/atividades-coletivas'],
+    ['social-scfv-grupos', '/app/social/scfv'],
+    ['social-scfv-grupo', '/app/social/scfv/1', { full: true, max: 2400 }],
+    ['social-scfv-inscrever', '/app/social/scfv/1', { clicar: ['Participantes', 'Inscrever participante'] }],
+    ['pdf-social-scfv-frequencia', '/social/documentos/scfv-frequencia/1', { pdf: true }],
     ['pdf-social-prontuario', '/social/documentos/prontuario/1', { pdf: true }],
     ['pdf-social-encaminhamento', '/social/documentos/encaminhamento/2', { pdf: true }],
   ]},
@@ -64,6 +68,9 @@ const grupos = [
   { email: 'social@demo.local', base: DEMO, shots: [
     ['social-territorios', '/app/social/territorios'],
     ['social-gestao-painel', '/app'],
+  ]},
+  { email: 'orientador@demo.local', base: DEMO, shots: [
+    ['social-scfv-encontro', '/app/social/scfv/1', { clicar: ['Encontros e frequência', 'Registrar encontro'] }],
   ]},
   { email: 'educacao@demo.local', base: DEMO, shots: [
     ['edu-painel', '/app', { full: true }],
@@ -144,7 +151,7 @@ async function capturar(page, base, [nome, url, op = {}]) {
   await espera(3500); // widgets carregados sob demanda
   if (op.rolarAte) {
     await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView(), op.rolarAte);
-    await espera(800);
+    await espera(2500); // abas de relacionamento carregam ao entrar na tela
   }
   if (op.selecionar) {
     // preenche, em rodadas, todo <select> vazio com a primeira opção (Livewire recarrega os dependentes)
@@ -173,12 +180,14 @@ async function capturar(page, base, [nome, url, op = {}]) {
       await espera(2000);
     }
   }
-  if (op.clicar) {
-    await page.evaluate((texto) => {
-      const el = [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim() === texto);
+  // clica em botões/abas pelo texto, em sequência (ex.: abrir uma aba e depois a ação dela)
+  for (const texto of [].concat(op.clicar || [])) {
+    await page.evaluate((t) => {
+      const el = [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim() === t);
+      el?.scrollIntoView({ block: 'center' });
       el?.click();
-    }, op.clicar);
-    await espera(1800);
+    }, texto);
+    await espera(2200);
   }
   if (op.full) {
     // rola até o fim para disparar o carregamento das abas/widgets sob demanda

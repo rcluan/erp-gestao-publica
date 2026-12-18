@@ -6,15 +6,19 @@ use App\Support\Modulos\Modulos;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Modules\AssistenciaSocial\Filament\Resources\Encaminhamentos\EncaminhamentoResource;
+use Modules\AssistenciaSocial\Filament\Resources\GruposScfv\GrupoScfvResource;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\ProntuarioResource;
 use Modules\AssistenciaSocial\Filament\Resources\Visitas\VisitaResource;
 use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\GrupoScfv;
+use Modules\AssistenciaSocial\Models\InscricaoScfv;
 use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Visita;
+use Modules\AssistenciaSocial\Support\Scfv;
 use Modules\AssistenciaSocial\Support\Suas;
 
 /** Indicadores do mês corrente (rede toda ou unidades do usuário). */
@@ -66,6 +70,29 @@ class IndicadoresSocial extends StatsOverviewWidget
                 ->url(EncaminhamentoResource::canViewAny() ? EncaminhamentoResource::getUrl() : null),
             Stat::make('Visitas nos próximos 7 dias', $visitas)->description("{$coletivas} atividades coletivas no mês")->icon('heroicon-o-home-modern')
                 ->url(VisitaResource::canViewAny() ? VisitaResource::getUrl() : null),
+            ...$this->scfv($user),
+        ];
+    }
+
+    /** Participantes do SCFV e público prioritário sobre a capacidade dos grupos (meta da Res. CNAS 1/2013). */
+    private function scfv($user): array
+    {
+        if (! Modulos::habilitado('assistencia-social.scfv')) {
+            return [];
+        }
+        $grupos = GrupoScfv::visiveisPara($user)->where('ativo', true);
+        $capacidade = (int) (clone $grupos)->sum('capacidade');
+        $inscricoes = InscricaoScfv::where('situacao', 'ativa')->whereIn('grupo_id', (clone $grupos)->select('id'));
+        $ativos = (clone $inscricoes)->count();
+        $prioritarios = (clone $inscricoes)->where('prioritario', true)->count();
+        $percentual = $capacidade ? round(100 * $prioritarios / $capacidade) : null;
+
+        return [
+            Stat::make('SCFV: participantes', "{$ativos}".($capacidade ? " / {$capacidade}" : ''))
+                ->description($percentual === null ? 'Nenhum grupo ativo'
+                    : "Público prioritário: {$prioritarios} ({$percentual}% da capacidade; meta ".Scfv::META_PRIORITARIO.'%)')
+                ->color($percentual !== null && $percentual < Scfv::META_PRIORITARIO ? 'warning' : 'success')->icon('heroicon-o-user-group')
+                ->url(GrupoScfvResource::canViewAny() ? GrupoScfvResource::getUrl() : null),
         ];
     }
 }

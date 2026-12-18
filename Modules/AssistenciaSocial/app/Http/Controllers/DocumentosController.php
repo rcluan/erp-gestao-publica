@@ -6,8 +6,11 @@ use App\Models\DocumentoEmitido;
 use App\Support\Documentos\EmissorDocumentos;
 use App\Support\Modulos\Modulos;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\GrupoScfv;
+use Modules\AssistenciaSocial\Models\InscricaoScfv;
 use Modules\AssistenciaSocial\Models\Prontuario;
 
 /** PDFs do SUAS com checagem de licença, permissão e unidade. */
@@ -23,6 +26,8 @@ class DocumentosController
         return match ($tipo) {
             'prontuario' => $this->prontuario($user, $id),
             'encaminhamento' => $this->encaminhamento($user, $id),
+            'scfv-frequencia' => $this->scfvFrequencia($user, $id, (string) $request->query('mes', now()->format('Y-m'))),
+            'scfv-participantes' => $this->scfvParticipantes($user, $id),
             default => abort(404),
         };
     }
@@ -36,6 +41,7 @@ class DocumentosController
             'acompanhamentos' => fn ($q) => $q->with(['acoes', 'tecnico', 'unidade'])->orderBy('inicio'),
             'violacoes' => fn ($q) => $q->with(['pessoa', 'unidade'])->orderBy('data_conhecimento'),
             'medidas' => fn ($q) => $q->with('pessoa')->orderBy('determinada_em'),
+            'inscricoesScfv' => fn ($q) => $q->with(['pessoa', 'grupo.unidade'])->orderBy('inscrito_em'),
         ])->findOrFail($id);
         $p->registrarAcesso('imprimir');
 
@@ -66,6 +72,51 @@ class DocumentosController
                 'Unidade' => $e->unidade->nome,
             ],
             'arquivo' => "encaminhamento-{$e->id}",
+        ]);
+    }
+
+    private function grupoScfv($user, int $id, array $permissoes): GrupoScfv
+    {
+        abort_unless(Modulos::habilitado('assistencia-social.scfv') && $user->canAny($permissoes), 403);
+
+        return GrupoScfv::visiveisPara($user)->with(['unidade', 'orientador', 'tecnico'])->findOrFail($id);
+    }
+
+    /** Frequência mensal do grupo: participantes × encontros do mês. */
+    private function scfvFrequencia($user, int $id, string $mes)
+    {
+        $grupo = $this->grupoScfv($user, $id, ['social.scfv.frequencia', 'social.scfv.gerenciar']);
+        abort_unless(preg_match('/^\d{4}-\d{2}$/', $mes), 422);
+        $inicio = Carbon::createFromFormat('Y-m-d', "{$mes}-01")->startOfMonth();
+        $fim = $inicio->copy()->endOfMonth();
+
+        $encontros = $grupo->encontros()->with('presencas')->whereBetween('data', [$inicio, $fim])->orderBy('data')->get();
+        $participantes = $grupo->inscricoes()->with('pessoa')
+            ->whereDate('inscrito_em', '<=', $fim)
+            ->where(fn ($q) => $q->where('situacao', 'ativa')->orWhereDate('desligado_em', '>=', $inicio))
+            ->get()->sortBy(fn (InscricaoScfv $i) => $i->pessoa->nomeExibicao())->values();
+
+        return $this->emissor->pdf('assistenciasocial::documentos.scfv-frequencia', [
+            'grupo' => $grupo, 'encontros' => $encontros, 'participantes' => $participantes, 'inicio' => $inicio,
+        ], 'Frequência mensal — SCFV', [
+            'cabecalho' => [$grupo->unidade->nome, "{$grupo->nome} · ".$inicio->translatedFormat('F \\d\\e Y')],
+            'paisagem' => $encontros->count() > 8,
+            'arquivo' => "scfv-frequencia-{$grupo->id}-{$mes}",
+        ]);
+    }
+
+    /** Relação de participantes com as situações prioritárias, para conferência e lançamento no SISC. */
+    private function scfvParticipantes($user, int $id)
+    {
+        $grupo = $this->grupoScfv($user, $id, ['social.scfv.gerenciar']);
+        $inscricoes = $grupo->ativas()->with('pessoa')->get()->sortBy(fn (InscricaoScfv $i) => $i->pessoa->nomeExibicao())->values();
+
+        return $this->emissor->pdf('assistenciasocial::documentos.scfv-participantes', [
+            'grupo' => $grupo, 'inscricoes' => $inscricoes,
+        ], 'Relação de participantes — SCFV', [
+            'cabecalho' => [$grupo->unidade->nome, 'Contém dados pessoais sensíveis — uso restrito (LGPD, art. 11)'],
+            'paisagem' => true,
+            'arquivo' => "scfv-participantes-{$grupo->id}",
         ]);
     }
 }
