@@ -8,9 +8,11 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 use Modules\AssistenciaSocial\Filament\Resources\Encaminhamentos\EncaminhamentoResource;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\ProntuarioResource;
 use Modules\AssistenciaSocial\Filament\Resources\Visitas\VisitaResource;
+use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Visita;
 use Modules\AssistenciaSocial\Support\Suas;
@@ -43,6 +45,8 @@ class IndicadoresSocial extends StatsOverviewWidget
         $familias = (clone $atendimentos)->distinct()->count('familia_id');
         $acolhidas = (clone $atendimentos)->where('tipo', 'acolhida')->count();
         $prontuarios = Prontuario::visiveisPara($user)->where('situacao', 'ativo')->count();
+        $acompanhamentos = Acompanhamento::visiveisPara($user)->where('situacao', 'em_andamento')->get(['servico'])->countBy('servico');
+        $mse = MedidaSocioeducativa::visiveisPara($user)->where('situacao', 'em_cumprimento')->count();
         $novos = Prontuario::visiveisPara($user)->whereBetween('aberto_em', $mes)->count();
         $aguardando = Encaminhamento::visiveisPara($user)->where('situacao', 'aguardando');
         $atrasados = (clone $aguardando)->whereDate('prazo_retorno', '<', today())->count();
@@ -53,6 +57,9 @@ class IndicadoresSocial extends StatsOverviewWidget
             Stat::make('Atendimentos no mês', $total)->description("{$familias} famílias · {$acolhidas} acolhidas")->icon('heroicon-o-chat-bubble-left-right'),
             Stat::make('Prontuários ativos', $prontuarios)->description("{$novos} abertos no mês")->icon('heroicon-o-folder-open')
                 ->url(ProntuarioResource::canViewAny() ? ProntuarioResource::getUrl() : null),
+            Stat::make('Famílias em acompanhamento', $acompanhamentos->sum())
+                ->description('PAIF '.($acompanhamentos['paif'] ?? 0).' · PAEFI '.($acompanhamentos['paefi'] ?? 0).' · MSE em cumprimento '.$mse)
+                ->icon('heroicon-o-clipboard-document-check'),
             Stat::make('Encaminhamentos aguardando retorno', (clone $aguardando)->count())
                 ->description($atrasados ? "{$atrasados} com prazo vencido" : 'Nenhum com prazo vencido')
                 ->color($atrasados ? 'warning' : 'success')->icon('heroicon-o-arrow-top-right-on-square')

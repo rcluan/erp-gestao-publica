@@ -33,9 +33,12 @@ use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\Pages\EditProntuari
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\Pages\ListProntuarios;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\Pages\ViewProntuario;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\AcessosRelationManager;
+use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\AcompanhamentosRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\AtendimentosRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\EncaminhamentosRelationManager;
+use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\MedidasRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\MembrosRelationManager;
+use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\ViolacoesRelationManager;
 use Modules\AssistenciaSocial\Filament\Resources\Prontuarios\RelationManagers\VisitasRelationManager;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\Prontuario;
@@ -84,7 +87,7 @@ class ProntuarioResource extends Resource
         return $schema->columns(3)->components([
             Section::make('Identificação')->columns(3)->columnSpanFull()->schema([
                 Select::make('familia_id')->label('Família')->required()->searchable()->columnSpan(2)
-                    ->disabledOn('edit')->live()
+                    ->disabledOn('edit')->live()->default(fn () => request()->integer('familia') ?: null)
                     ->getSearchResultsUsing(fn (string $search) => Familia::with('responsavel')->buscar($search)
                         ->whereNotIn('id', Prontuario::select('familia_id'))->limit(30)->get()
                         ->mapWithKeys(fn (Familia $f) => [$f->id => $f->rotulo()])->all())
@@ -223,9 +226,12 @@ class ProntuarioResource extends Resource
     {
         return [
             MembrosRelationManager::class,
+            AcompanhamentosRelationManager::class,
             AtendimentosRelationManager::class,
             EncaminhamentosRelationManager::class,
             VisitasRelationManager::class,
+            ViolacoesRelationManager::class,
+            MedidasRelationManager::class,
             AcessosRelationManager::class,
         ];
     }

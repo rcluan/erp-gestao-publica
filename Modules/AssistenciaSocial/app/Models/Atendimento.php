@@ -20,7 +20,7 @@ class Atendimento extends Model implements Auditable
 
     protected $table = 'soc_atendimentos';
 
-    protected $fillable = ['unidade_id', 'pessoa_id', 'familia_id', 'prontuario_id', 'user_id', 'data', 'tipo', 'forma', 'servico', 'demandas', 'descricao'];
+    protected $fillable = ['unidade_id', 'pessoa_id', 'familia_id', 'prontuario_id', 'acompanhamento_id', 'user_id', 'data', 'tipo', 'forma', 'servico', 'demandas', 'descricao'];
 
     protected $casts = ['data' => 'datetime', 'demandas' => 'array', 'descricao' => 'encrypted'];
 
@@ -36,6 +36,11 @@ class Atendimento extends Model implements Auditable
                 $a->familia_id = Pessoa::withTrashed()->find($a->pessoa_id)?->familia_id;
             }
             $a->prontuario_id = $a->familia_id ? Prontuario::where('familia_id', $a->familia_id)->value('id') : null;
+            // Atendimento de acompanhamento entra na evolução do plano em andamento na unidade
+            if ($a->tipo === 'acompanhamento' && ! $a->acompanhamento_id && $a->prontuario_id) {
+                $a->acompanhamento_id = Acompanhamento::where('prontuario_id', $a->prontuario_id)->where('unidade_id', $a->unidade_id)
+                    ->where('situacao', 'em_andamento')->value('id');
+            }
         });
     }
 
@@ -52,6 +57,11 @@ class Atendimento extends Model implements Auditable
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function acompanhamento(): BelongsTo
+    {
+        return $this->belongsTo(Acompanhamento::class);
     }
 
     public function encaminhamentos(): HasMany

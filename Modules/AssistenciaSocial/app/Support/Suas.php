@@ -2,6 +2,7 @@
 
 namespace Modules\AssistenciaSocial\Support;
 
+use App\Models\Pessoa;
 use App\Models\Unidade;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -166,6 +167,79 @@ class Suas
         'beneficio_estadual' => 'Programa estadual de transferência de renda',
         'beneficio_municipal' => 'Programa municipal de transferência de renda',
     ];
+
+    public const SERVICOS_ACOMPANHAMENTO = ['paif' => 'PAIF', 'paefi' => 'PAEFI'];
+
+    public const MOTIVOS_DESLIGAMENTO = [
+        'superacao' => 'Superação das vulnerabilidades / objetivos alcançados',
+        'mudanca_municipio' => 'Mudança de município',
+        'transferencia' => 'Transferência para outra unidade ou serviço',
+        'recusa' => 'Recusa ou desistência da família',
+        'nao_localizada' => 'Família não localizada',
+        'obito' => 'Óbito',
+        'outro' => 'Outro',
+    ];
+
+    public const RESPONSAVEIS_ACAO = ['familia' => 'Família', 'equipe' => 'Equipe técnica', 'rede' => 'Rede de serviços'];
+
+    public const SITUACOES_ACAO = ['pendente' => 'Pendente', 'cumprida' => 'Cumprida', 'nao_cumprida' => 'Não cumprida'];
+
+    /** Violações de direitos (categorias do RMA do CREAS). */
+    public const VIOLACOES = [
+        'violencia_fisica' => 'Violência física',
+        'violencia_psicologica' => 'Violência psicológica',
+        'abuso_sexual' => 'Abuso sexual',
+        'exploracao_sexual' => 'Exploração sexual',
+        'negligencia_abandono' => 'Negligência ou abandono',
+        'trabalho_infantil' => 'Trabalho infantil',
+        'violencia_patrimonial' => 'Violência patrimonial / financeira',
+        'discriminacao' => 'Discriminação (orientação sexual, raça, etnia...)',
+        'trafico_pessoas' => 'Tráfico de pessoas',
+        'situacao_rua' => 'Situação de rua',
+        'outra' => 'Outra',
+    ];
+
+    public const ORIGENS_VIOLACAO = [
+        'conselho_tutelar' => 'Conselho Tutelar',
+        'disque_100' => 'Disque 100 / Ouvidoria',
+        'ministerio_publico' => 'Ministério Público',
+        'judiciario' => 'Poder Judiciário',
+        'delegacia' => 'Delegacia / segurança pública',
+        'saude' => 'Saúde',
+        'educacao' => 'Educação',
+        'cras' => 'CRAS / rede socioassistencial',
+        'demanda_espontanea' => 'Demanda espontânea',
+        'outra' => 'Outra',
+    ];
+
+    public const VINCULOS_AUTOR = [
+        'pai_mae' => 'Pai ou mãe', 'padrasto_madrasta' => 'Padrasto ou madrasta', 'conjuge' => 'Cônjuge / companheiro(a) ou ex',
+        'outro_familiar' => 'Outro familiar', 'conhecido' => 'Conhecido(a) / vizinho(a)', 'cuidador' => 'Cuidador(a) / instituição',
+        'desconhecido' => 'Desconhecido(a)', 'nao_informado' => 'Não informado',
+    ];
+
+    public const TIPOS_MSE = ['la' => 'Liberdade Assistida (LA)', 'psc' => 'Prestação de Serviços à Comunidade (PSC)'];
+
+    public const SITUACOES_MSE = [
+        'aguardando' => 'Aguardando início',
+        'em_cumprimento' => 'Em cumprimento',
+        'cumprida' => 'Cumprida',
+        'descumprida' => 'Descumprida',
+        'extinta' => 'Extinta / transferida',
+    ];
+
+    /** Público prioritário da violação, pela idade/sexo da vítima (recortes do RMA). */
+    public static function publicoDaPessoa(Pessoa $p): array
+    {
+        $idade = $p->idade();
+
+        return array_values(array_filter([
+            $idade !== null && $idade < 18 ? 'Criança/adolescente' : null,
+            $idade !== null && $idade >= 60 ? 'Pessoa idosa' : null,
+            $p->sexo === 'F' && ($idade === null || $idade >= 18) ? 'Mulher' : null,
+            $p->possui_deficiencia ? 'Pessoa com deficiência' : null,
+        ]));
+    }
 
     /** IDs das unidades do usuário (lotação + unidades vinculadas). */
     public static function unidadesDo(User $user): array

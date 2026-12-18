@@ -33,6 +33,9 @@ class DocumentosController
         $p = Prontuario::visiveisPara($user)->with([
             'familia.responsavel', 'familia.endereco', 'unidade', 'tecnico', 'membros.pessoa',
             'encaminhamentos' => fn ($q) => $q->orderBy('data'),
+            'acompanhamentos' => fn ($q) => $q->with(['acoes', 'tecnico', 'unidade'])->orderBy('inicio'),
+            'violacoes' => fn ($q) => $q->with(['pessoa', 'unidade'])->orderBy('data_conhecimento'),
+            'medidas' => fn ($q) => $q->with('pessoa')->orderBy('determinada_em'),
         ])->findOrFail($id);
         $p->registrarAcesso('imprimir');
 

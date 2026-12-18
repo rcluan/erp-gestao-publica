@@ -80,10 +80,11 @@ class VisitaResource extends Resource
     {
         return $schema->columns(3)->components([
             Section::make()->columns(3)->columnSpanFull()->schema([
-                CamposSuas::familia()->columnSpan(2),
+                CamposSuas::familia()->columnSpan(2)->default(fn () => request()->integer('familia') ?: null),
                 CamposSuas::unidade(),
                 DateTimePicker::make('prevista_para')->label('Data e hora')->required()->seconds(false)->minutesStep(15),
                 TextInput::make('objetivo')->required()->maxLength(200)->columnSpan(2)
+                    ->default(fn () => request()->boolean('busca_ativa') ? 'Busca ativa: frequência escolar abaixo do mínimo (Bolsa Família)' : null)
                     ->placeholder('Ex.: acompanhamento PAIF, verificação de denúncia, busca ativa'),
                 Select::make('tecnicos_ids')->label('Técnicos(as) que farão a visita')->multiple()->searchable()->columnSpanFull()
                     ->options(fn () => User::where('ativo', true)->orderBy('name')->pluck('name', 'id'))

@@ -8,11 +8,14 @@ use App\Models\Unidade;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Modules\AssistenciaSocial\Actions\VisitasDomiciliares;
+use Modules\AssistenciaSocial\Models\Acompanhamento;
 use Modules\AssistenciaSocial\Models\Atendimento;
 use Modules\AssistenciaSocial\Models\AtividadeColetiva;
 use Modules\AssistenciaSocial\Models\Encaminhamento;
+use Modules\AssistenciaSocial\Models\MedidaSocioeducativa;
 use Modules\AssistenciaSocial\Models\Prontuario;
 use Modules\AssistenciaSocial\Models\Territorio;
+use Modules\AssistenciaSocial\Models\Violacao;
 use Modules\AssistenciaSocial\Models\Visita;
 
 /**
@@ -70,6 +73,21 @@ class AssistenciaSocialDemoSeeder extends Seeder
                 : ['escolaridade' => 'fundamental_incompleto', 'sabe_ler' => true, 'frequenta_escola' => true, 'trabalho' => 'nao_se_aplica', 'renda' => 0]);
         }
 
+        // Plano de acompanhamento PAIF: os atendimentos de acompanhamento a partir daqui entram na evolução
+        $paif = Acompanhamento::create([
+            'prontuario_id' => $prontuario->id, 'unidade_id' => $crasCentro->id, 'servico' => 'paif', 'tecnico_id' => $tecnica->id, 'user_id' => $tecnica->id,
+            'inicio' => now()->subMonth()->subDay()->toDateString(), 'reavaliar_em' => now()->addMonths(2)->toDateString(),
+            'objetivos' => "Garantir a segurança alimentar da família.\nRegularizar a frequência escolar de João Pedro (condicionalidade do Bolsa Família).\nApoiar a inserção de Francisca no mercado de trabalho.",
+        ]);
+        foreach ([
+            ['Atualizar o Cadastro Único', 'familia', -20, 'cumprida'],
+            ['Acompanhar a frequência escolar de João Pedro junto à escola', 'equipe', 30, 'pendente'],
+            ['Participar do grupo PAIF mensal', 'familia', 15, 'pendente'],
+            ['Cadastro no SINE e curso de qualificação', 'rede', 10, 'pendente'],
+        ] as [$descricao, $responsavel, $dias, $situacao]) {
+            $paif->acoes()->create(['descricao' => $descricao, 'responsavel' => $responsavel, 'prazo' => now()->addDays($dias)->toDateString(), 'situacao' => $situacao]);
+        }
+
         $particularizado = Atendimento::create([
             'unidade_id' => $crasCentro->id, 'pessoa_id' => $francisca->id, 'user_id' => $tecnica->id, 'data' => now()->subMonth()->setTime(14, 30),
             'tipo' => 'acompanhamento', 'forma' => 'presencial', 'servico' => 'paif', 'demandas' => ['bolsa_familia', 'trabalho_renda', 'saude'],
@@ -85,10 +103,22 @@ class AssistenciaSocialDemoSeeder extends Seeder
             'motivo' => 'Cadastro para intermediação de mão de obra e cursos de qualificação profissional.', 'prazo_retorno' => now()->subDays(3)->toDateString(),
         ]);
 
+        // CREAS: violação de direitos notificada pelo Conselho Tutelar e acompanhamento PAEFI da mesma família
+        $paefi = Acompanhamento::create([
+            'prontuario_id' => $prontuario->id, 'unidade_id' => $creas->id, 'servico' => 'paefi', 'tecnico_id' => $psicologa->id, 'user_id' => $psicologa->id,
+            'inicio' => now()->subWeeks(2)->toDateString(), 'reavaliar_em' => now()->subDays(2)->toDateString(),
+            'objetivos' => 'Interromper a situação de violência psicológica e fortalecer a função protetiva da família.',
+        ]);
+        Violacao::create([
+            'unidade_id' => $creas->id, 'pessoa_id' => $joao?->id ?? $francisca->id, 'tipos' => ['violencia_psicologica'], 'data_conhecimento' => now()->subWeeks(3)->toDateString(),
+            'origem' => 'conselho_tutelar', 'vinculo_autor' => 'outro_familiar', 'acompanhamento_id' => $paefi->id, 'user_id' => $psicologa->id,
+            'descricao' => 'Notificação do Conselho Tutelar nº 123/2026. Detalhes restritos à equipe do CREAS.',
+        ]);
+
         // Atendimento no CREAS: a técnica do CRAS vê que existiu, mas não lê o relato
         Atendimento::create([
             'unidade_id' => $creas->id, 'pessoa_id' => $joao?->id ?? $francisca->id, 'user_id' => $psicologa->id, 'data' => now()->subWeeks(2)->setTime(10, 0),
-            'tipo' => 'particularizado', 'forma' => 'presencial', 'servico' => 'paefi', 'demandas' => ['violacao_direitos'],
+            'tipo' => 'acompanhamento', 'forma' => 'presencial', 'servico' => 'paefi', 'demandas' => ['violacao_direitos'],
             'descricao' => 'Atendimento psicossocial após notificação do Conselho Tutelar. Conteúdo restrito à equipe do CREAS.',
         ]);
 
@@ -112,6 +142,17 @@ class AssistenciaSocialDemoSeeder extends Seeder
         $antonia = Pessoa::create(['nome' => 'Antônia Oliveira Santos', 'cpf' => '361.048.725-90', 'nis' => '20987654321', 'data_nascimento' => '1979-11-02', 'sexo' => 'F', 'raca_cor' => 'preta', 'telefone' => '(88) 99876-5432']);
         $oliveira->definirResponsavel($antonia);
         Pessoa::create(['nome' => 'Raimundo Oliveira Santos', 'data_nascimento' => '1942-06-15', 'sexo' => 'M', 'raca_cor' => 'preta', 'familia_id' => $oliveira->id, 'parentesco' => 'pai_mae', 'possui_deficiencia' => true, 'deficiencias' => ['deficiencia_fisica']]);
+        $kaua = Pessoa::create(['nome' => 'Kauã Oliveira Santos', 'data_nascimento' => now()->subYears(16)->subMonths(3)->toDateString(), 'sexo' => 'M', 'raca_cor' => 'preta', 'familia_id' => $oliveira->id, 'parentesco' => 'neto']);
+        MedidaSocioeducativa::create([
+            'unidade_id' => $creas->id, 'pessoa_id' => $kaua->id, 'tecnico_id' => $psicologa->id, 'user_id' => $psicologa->id, 'tipo' => 'la',
+            'processo' => '0001234-56.2026.8.06.0071', 'orgao_determinante' => 'Vara da Infância e Juventude de Crato',
+            'determinada_em' => now()->subMonths(2)->toDateString(), 'inicio' => now()->subWeeks(5)->toDateString(), 'prazo_meses' => 6,
+        ]);
+        MedidaSocioeducativa::create([
+            'unidade_id' => $creas->id, 'pessoa_id' => $kaua->id, 'tecnico_id' => $psicologa->id, 'user_id' => $psicologa->id, 'tipo' => 'psc',
+            'processo' => '0001234-56.2026.8.06.0071', 'orgao_determinante' => 'Vara da Infância e Juventude de Crato',
+            'determinada_em' => now()->subWeek()->toDateString(), 'prazo_meses' => 4, 'horas_semanais' => 6, 'local_psc' => 'Biblioteca Pública Municipal',
+        ]);
         Atendimento::create([
             'unidade_id' => $crasVilaAlta->id, 'pessoa_id' => $antonia->id, 'user_id' => $usuarios['recepcao_suas']->id, 'data' => now()->subDays(2)->setTime(8, 15),
             'tipo' => 'acolhida', 'forma' => 'presencial', 'servico' => 'cadunico', 'demandas' => ['bpc', 'cadunico'],

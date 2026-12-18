@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\AssistenciaSocial\Models\Concerns\NaUnidadeSuas;
+use Modules\AssistenciaSocial\Support\Suas;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
 
@@ -40,6 +41,28 @@ class Prontuario extends Model implements Auditable
             $p->numero ??= static::proximoNumero((int) $p->aberto_em->format('Y'));
         });
         static::created(fn (Prontuario $p) => $p->sincronizarMembros());
+    }
+
+    /**
+     * Visível à unidade de referência e às unidades que acompanham a família (ex.: CREAS no PAEFI).
+     */
+    public function scopeVisiveisPara($query, ?User $user)
+    {
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+        if (Suas::veTodaRede($user)) {
+            return $query;
+        }
+        $minhas = Suas::unidadesDo($user);
+
+        return $query->where(fn ($q) => $q->whereIn('soc_prontuarios.unidade_id', $minhas)
+            ->orWhereHas('acompanhamentos', fn ($a) => $a->whereIn('unidade_id', $minhas)->where('situacao', 'em_andamento')));
+    }
+
+    public function visivelPara(?User $user): bool
+    {
+        return $user && static::whereKey($this->getKey())->visiveisPara($user)->exists();
     }
 
     /** Numeração sequencial por ano: 0001/2027. */
@@ -78,6 +101,21 @@ class Prontuario extends Model implements Auditable
     public function visitas(): HasMany
     {
         return $this->hasMany(Visita::class, 'familia_id', 'familia_id');
+    }
+
+    public function acompanhamentos(): HasMany
+    {
+        return $this->hasMany(Acompanhamento::class);
+    }
+
+    public function violacoes(): HasMany
+    {
+        return $this->hasMany(Violacao::class, 'familia_id', 'familia_id');
+    }
+
+    public function medidas(): HasMany
+    {
+        return $this->hasMany(MedidaSocioeducativa::class, 'familia_id', 'familia_id');
     }
 
     public function acessos(): HasMany

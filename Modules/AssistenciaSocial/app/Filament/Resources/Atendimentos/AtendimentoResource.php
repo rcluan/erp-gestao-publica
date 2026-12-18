@@ -84,7 +84,9 @@ class AtendimentoResource extends Resource
                 CamposSuas::pessoa()->columnSpan(2)->default(fn () => request()->integer('pessoa') ?: null),
                 DateTimePicker::make('data')->label('Data e hora')->required()->seconds(false)->default(now())->maxDate(now()->endOfDay()),
                 CamposSuas::unidade(),
-                Select::make('tipo')->options(Suas::TIPOS_ATENDIMENTO)->required()->default('particularizado'),
+                Select::make('tipo')->options(Suas::TIPOS_ATENDIMENTO)->required()
+                    ->default(fn () => array_key_exists((string) request()->query('tipo'), Suas::TIPOS_ATENDIMENTO) ? request()->query('tipo') : 'particularizado')
+                    ->helperText('"Acompanhamento familiar" entra na evolução do plano PAIF/PAEFI em andamento.'),
                 Select::make('forma')->options(Suas::FORMAS_ATENDIMENTO)->required()->default('presencial'),
                 CamposSuas::servico()->columnSpan(2),
                 CheckboxList::make('demandas')->label('Demandas apresentadas')->options(Suas::DEMANDAS)->columns(3)->columnSpanFull(),
