@@ -7,6 +7,7 @@ use App\Filament\App\Resources\Pessoas\Pages\EditPessoa;
 use App\Filament\App\Resources\Pessoas\Pages\ListPessoas;
 use App\Filament\App\Resources\Pessoas\Schemas\PessoaForm;
 use App\Filament\App\Resources\Pessoas\Tables\PessoasTable;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\Pessoa;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class PessoaResource extends Resource
 {
+    use RotuloEmPortugues;
+
     protected static ?string $model = Pessoa::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUser;

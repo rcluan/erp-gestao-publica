@@ -45,7 +45,7 @@ class DocumentosController
             'p' => $p,
             'atendimentos' => $atendimentos,
             'podeLer' => fn (Atendimento $a) => $a->relatoVisivelPara($user),
-        ], 'Prontuário SUAS', [
+        ], "Prontuário SUAS nº {$p->numero}", [
             'cabecalho' => [$p->unidade->nome, 'DOCUMENTO SIGILOSO — uso restrito da equipe técnica (LGPD, art. 11)'],
             'arquivo' => 'prontuario-'.str_replace('/', '-', $p->numero),
         ]);

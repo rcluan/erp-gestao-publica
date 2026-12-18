@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Series;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
@@ -28,6 +29,7 @@ use UnitEnum;
 class SerieResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao';
 

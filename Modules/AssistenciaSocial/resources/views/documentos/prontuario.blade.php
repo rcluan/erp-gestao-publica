@@ -8,8 +8,6 @@
     $sim = fn ($v) => $v === null ? '—' : ($v ? 'Sim' : 'Não');
 @endphp
 @section('conteudo')
-<h1>Prontuário SUAS nº {{ $p->numero }}</h1>
-
 <h2>Identificação</h2>
 <table class="dados">
     <tr>

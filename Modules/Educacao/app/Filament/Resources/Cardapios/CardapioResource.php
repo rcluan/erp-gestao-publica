@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Cardapios;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -29,6 +30,7 @@ use UnitEnum;
 class CardapioResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao.alimentacao';
 

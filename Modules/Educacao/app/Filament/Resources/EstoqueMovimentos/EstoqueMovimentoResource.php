@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\EstoqueMovimentos;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -25,6 +26,7 @@ use UnitEnum;
 class EstoqueMovimentoResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao.alimentacao';
 

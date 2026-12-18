@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Auditoria;
 
 use App\Filament\App\Resources\Auditoria\Pages\ListAuditoria;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -24,6 +25,8 @@ use UnitEnum;
 /** Trilha de auditoria do órgão (quem alterou o quê, quando, de onde). Somente leitura. */
 class AuditoriaResource extends Resource
 {
+    use RotuloEmPortugues;
+
     protected static ?string $model = Audit::class;
 
     protected static ?string $slug = 'auditoria';

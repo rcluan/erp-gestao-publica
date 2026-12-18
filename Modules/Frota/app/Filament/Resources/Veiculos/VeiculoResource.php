@@ -3,6 +3,7 @@
 namespace Modules\Frota\Filament\Resources\Veiculos;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -26,6 +27,7 @@ use UnitEnum;
 class VeiculoResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'frota.cadastros';
 

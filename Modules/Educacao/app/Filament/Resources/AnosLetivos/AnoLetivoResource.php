@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\AnosLetivos;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -25,6 +26,7 @@ use UnitEnum;
 class AnoLetivoResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao';
 

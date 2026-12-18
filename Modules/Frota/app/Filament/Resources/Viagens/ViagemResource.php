@@ -3,6 +3,7 @@
 namespace Modules\Frota\Filament\Resources\Viagens;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -33,6 +34,7 @@ use UnitEnum;
 class ViagemResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'frota.rotas';
 

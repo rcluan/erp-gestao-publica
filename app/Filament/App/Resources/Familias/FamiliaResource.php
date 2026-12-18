@@ -8,6 +8,7 @@ use App\Filament\App\Resources\Familias\Pages\ListFamilias;
 use App\Filament\App\Resources\Familias\RelationManagers\MembrosRelationManager;
 use App\Filament\App\Resources\Familias\Schemas\FamiliaForm;
 use App\Filament\App\Resources\Familias\Tables\FamiliasTable;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\Familia;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -19,6 +20,8 @@ use UnitEnum;
 
 class FamiliaResource extends Resource
 {
+    use RotuloEmPortugues;
+
     protected static ?string $model = Familia::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;

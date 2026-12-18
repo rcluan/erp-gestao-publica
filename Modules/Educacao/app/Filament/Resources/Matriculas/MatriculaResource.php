@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Matriculas;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Support\Modulos\Modulos;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -35,6 +36,7 @@ use UnitEnum;
 class MatriculaResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao';
 

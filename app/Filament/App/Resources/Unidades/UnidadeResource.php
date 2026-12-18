@@ -7,6 +7,7 @@ use App\Filament\App\Resources\Unidades\Pages\EditUnidade;
 use App\Filament\App\Resources\Unidades\Pages\ListUnidades;
 use App\Filament\App\Resources\Unidades\Schemas\UnidadeForm;
 use App\Filament\App\Resources\Unidades\Tables\UnidadesTable;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\Unidade;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class UnidadeResource extends Resource
 {
+    use RotuloEmPortugues;
+
     protected static ?string $model = Unidade::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;

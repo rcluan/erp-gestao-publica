@@ -4,6 +4,7 @@ namespace Modules\Educacao\Filament\Resources\Alunos;
 
 use App\Filament\App\Resources\Pessoas\Schemas\PessoaForm;
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Models\Pessoa;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -43,6 +44,7 @@ use UnitEnum;
 class AlunoResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao';
 

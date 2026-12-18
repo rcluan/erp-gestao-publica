@@ -5,48 +5,52 @@
     $freq = $r->frequencia();
     $boletim = $r->boletim();
     $min = (float) $matricula->anoLetivo->frequencia_minima;
+    // Estilos inline: o CSS compilado do Filament não traz utilitários Tailwind arbitrários das views do módulo
+    $vermelho = 'color: rgb(220 38 38);';
+    $cel = 'padding: .35rem .5rem; border-bottom: 1px solid rgba(127,127,127,.15);';
+    $centro = 'text-align: center;';
 @endphp
-<div class="text-sm">
-    <p class="mb-3">
+<div style="font-size: .875rem;">
+    <p style="margin-bottom: .75rem;">
         Frequência geral:
-        <strong @class(['text-danger-600' => $r->infrequente()])>{{ $freq['percentual'] !== null ? number_format($freq['percentual'], 1, ',', '.').'%' : 'sem registros' }}</strong>
+        <strong @style([$vermelho => $r->infrequente()])>{{ $freq['percentual'] !== null ? number_format($freq['percentual'], 1, ',', '.').'%' : 'sem registros' }}</strong>
         ({{ $freq['faltas'] }} falta(s) em {{ $freq['total'] }} aula(s); mínimo {{ number_format($min, 0) }}%)
         @if ($r->infrequente())
-            <span class="text-danger-600 font-semibold">— abaixo da frequência mínima</span>
+            <span style="{{ $vermelho }} font-weight: 600;">— abaixo da frequência mínima</span>
         @endif
     </p>
     @if ($matricula->serie->avaliacao_conceitual)
         @forelse ($boletim->first()['pareceres'] as $numero => $parecer)
-            <p class="mb-2"><strong>{{ $periodos->firstWhere('numero', $numero)?->nome }}:</strong> {{ $parecer }}</p>
+            <p style="margin-bottom: .5rem;"><strong>{{ $periodos->firstWhere('numero', $numero)?->nome }}:</strong> {{ $parecer }}</p>
         @empty
-            <p class="text-gray-500">Nenhum parecer lançado.</p>
+            <p style="color: rgb(107 114 128);">Nenhum parecer lançado.</p>
         @endforelse
     @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-left">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; text-align: left; border-collapse: collapse;">
                 <thead>
-                    <tr class="border-b border-gray-200 dark:border-white/10">
-                        <th class="py-2 pe-3">Componente</th>
+                    <tr>
+                        <th style="{{ $cel }}">Componente</th>
                         @foreach ($periodos as $p)
-                            <th class="py-2 px-2 text-center">{{ $p->numero }}º</th>
+                            <th style="{{ $cel }} {{ $centro }}">{{ $p->numero }}º</th>
                         @endforeach
-                        <th class="py-2 px-2 text-center">Média</th>
-                        <th class="py-2 px-2 text-center">Freq.</th>
-                        <th class="py-2 px-2">Situação</th>
+                        <th style="{{ $cel }} {{ $centro }}">Média</th>
+                        <th style="{{ $cel }} {{ $centro }}">Freq.</th>
+                        <th style="{{ $cel }}">Situação</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($boletim as $linha)
-                        <tr class="border-b border-gray-100 dark:border-white/5">
-                            <td class="py-1.5 pe-3">{{ $linha['componente'] }}</td>
+                        <tr>
+                            <td style="{{ $cel }}">{{ $linha['componente'] }}</td>
                             @foreach ($periodos as $p)
-                                <td class="py-1.5 px-2 text-center">{{ isset($linha['notas'][$p->numero]) ? number_format($linha['notas'][$p->numero], 1, ',', '') : '—' }}</td>
+                                <td style="{{ $cel }} {{ $centro }}">{{ isset($linha['notas'][$p->numero]) ? number_format($linha['notas'][$p->numero], 1, ',', '') : '—' }}</td>
                             @endforeach
-                            <td @class(['py-1.5 px-2 text-center font-semibold', 'text-danger-600' => $linha['abaixo_da_media']])>
+                            <td style="{{ $cel }} {{ $centro }} font-weight: 600; {{ $linha['abaixo_da_media'] ? $vermelho : '' }}">
                                 {{ $linha['media'] !== null ? number_format($linha['media'], 1, ',', '') : '—' }}
                             </td>
-                            <td class="py-1.5 px-2 text-center">{{ $linha['frequencia'] !== null ? number_format($linha['frequencia'], 0).'%' : '—' }}</td>
-                            <td class="py-1.5 px-2">{{ ['em_curso' => 'Em curso', 'aprovado' => 'Aprovado', 'reprovado' => 'Reprovado'][$linha['situacao']] ?? '—' }}</td>
+                            <td style="{{ $cel }} {{ $centro }}">{{ $linha['frequencia'] !== null ? number_format($linha['frequencia'], 0).'%' : '—' }}</td>
+                            <td style="{{ $cel }}">{{ ['em_curso' => 'Em curso', 'aprovado' => 'Aprovado', 'reprovado' => 'Reprovado'][$linha['situacao']] ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

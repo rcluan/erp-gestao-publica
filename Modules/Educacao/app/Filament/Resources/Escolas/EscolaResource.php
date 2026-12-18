@@ -3,6 +3,7 @@
 namespace Modules\Educacao\Filament\Resources\Escolas;
 
 use App\Filament\Concerns\RecursoDeModulo;
+use App\Filament\Concerns\RotuloEmPortugues;
 use App\Filament\Schemas\EnderecoSection;
 use App\Models\User;
 use BackedEnum;
@@ -32,6 +33,7 @@ use UnitEnum;
 class EscolaResource extends Resource
 {
     use RecursoDeModulo;
+    use RotuloEmPortugues;
 
     protected static string $modulo = 'educacao';
 
